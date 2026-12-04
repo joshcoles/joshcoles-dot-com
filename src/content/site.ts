@@ -1,0 +1,232 @@
+import type { SiteContent } from './types';
+
+/**
+ * All copy for the site. Drafted from the "Master Career Profile (Source of Truth)" doc and the
+ * "Josh Coles Site Wireframe" design (v2, home base). Lines marked TODO need Josh's check.
+ */
+export const site: SiteContent = {
+	person: {
+		name: 'Josh Coles',
+		location: 'Charlottetown, PEI',
+		timezone: 'Atlantic time',
+		email: 'josh@joshcoles.com',
+		linkedin: 'https://www.linkedin.com/in/joshcoles/',
+		// TODO: add the resume PDF to /public and set this to '/josh-coles-resume.pdf'.
+		resumePdf: undefined,
+	},
+
+	meta: {
+		title: 'Josh Coles · Developer in Charlottetown, PEI',
+		description:
+			'Frontend-focused developer in Charlottetown, PEI. I build web products, co-own Glenaladale Disc Golf Course, and make things for the Island.',
+		url: 'https://joshcoles.com',
+	},
+
+	nav: [
+		{ label: 'Right now', href: '/#now' },
+		{ label: 'Things I do', href: '/#things' },
+		{ label: 'Work', href: '/work' },
+		{ label: 'Off the clock', href: '/#offclock' },
+	],
+
+	hero: {
+		availability: 'Open to work · Remote · Charlottetown, PEI',
+		availabilityShort: 'Open to work · Remote · PEI',
+		headline:
+			"Hi, I'm Josh. I build web products, run a disc golf course, and make things for the Island.",
+		intro: "I'm a frontend-focused developer in Charlottetown with 8+ years of building for the web, most recently on large SaaS platforms in healthcare and enterprise. Away from the keyboard I co-own Glenaladale Disc Golf Course, and I'm happiest when I'm making something from scratch.",
+		primaryCta: { label: 'Say hello', href: '/#contact' },
+		secondaryCta: { label: "What I'm looking for", href: '/#now' },
+		image: {
+			alt: 'Josh with his dog Toby',
+			brief: 'Josh and Toby, candid (outdoors, warm light, 5:6)',
+			tone: 'ember',
+		},
+	},
+
+	workStrip: {
+		label: "Where I've built things",
+		employers: [
+			{ name: 'Maximus Canada', years: '2025–now' },
+			{ name: 'Sensei Labs', years: '2020–24' },
+			{ name: 'Widerfunnel', years: '2018–19' },
+		],
+		link: { label: 'Full work history', href: '/work' },
+	},
+
+	rightNow: {
+		label: 'Right now',
+		heading: "What I'm up to",
+		updated: 'Updated December 2026',
+		cards: [
+			{
+				tag: 'Looking',
+				tone: 'accent',
+				title: 'My next role',
+				body: "Frontend, full-stack and product roles, remote or on PEI. Healthcare and AI-driven products interest me most, and I'm open to agency work and to roles beyond tech for the right fit.",
+				link: { label: 'Get in touch', href: '/#contact' },
+			},
+			{
+				tag: 'Building',
+				tone: 'ember',
+				title: 'A disc golf course for Charlottetown',
+				// TODO: replace with a real status update on the City of Charlottetown course.
+				body: "I'm designing a new course with the City of Charlottetown. More on where the design and build stand soon.",
+				link: { label: 'Disc golf', href: '/#disc-golf' },
+			},
+			{
+				tag: 'Running',
+				tone: 'line',
+				title: 'Glenaladale Disc Golf Course',
+				body: "Our 18-hole course draws thousands of visitors a year. It's the off-season, so we're planning next year's leagues and events.",
+				// TODO: add the Glenaladale website URL as an external link.
+			},
+		],
+	},
+
+	thingsIDo: {
+		label: 'Things I do',
+		heading: 'Four ways I spend my time',
+		intro: 'What ties them together: I like building things end to end, from the first sketch to the thing people actually use.',
+		activities: [
+			{
+				id: 'code',
+				title: 'Code',
+				body: "Frontend and full-stack work on SaaS products, from a healthcare claims platform to enterprise transformation tools. These days that means Next.js, Python, FHIR and an AI-first workflow, plus the standards and tooling that keep a team's code healthy.",
+				tags: [
+					{ label: 'Next.js' },
+					{ label: 'TypeScript' },
+					{ label: 'Python' },
+					{ label: 'Lit' },
+				],
+				link: { label: "What I've built", href: '/work' },
+				image: {
+					alt: 'A product I worked on',
+					brief: 'Code (a product screenshot or workspace shot)',
+					tone: 'ember',
+				},
+			},
+			{
+				id: 'disc-golf',
+				title: 'Disc golf',
+				// TODO: confirm the course location (design says Mount Stewart, profile says Tracadie Cross).
+				body: "I'm one of four co-owners of Glenaladale in Tracadie Cross. I run memberships, leagues, merch and tournament planning, share the course design and upkeep, and work with Disc Golf PEI. Now I'm designing a new course for the City of Charlottetown.",
+				tags: [
+					// TODO: confirm the "38th in Canada" ranking before launch.
+					{ label: '38th in Canada', highlight: true },
+					{ label: 'City of Charlottetown build' },
+				],
+				link: { label: "What's happening now", href: '/#now' },
+				image: {
+					alt: 'Glenaladale Disc Golf Course',
+					brief: 'Glenaladale course (aerial or signature hole)',
+					tone: 'line',
+				},
+			},
+			{
+				id: 'design',
+				title: 'Design',
+				body: 'Logos, jerseys and course graphics for Glenaladale and for friends. Often the projects I enjoy most.',
+				image: {
+					alt: 'Logos, jerseys and course graphics',
+					brief: 'Design collage (logos, jerseys, course graphics)',
+					tone: 'accent',
+				},
+			},
+			{
+				id: 'home-and-away',
+				title: 'Home and away',
+				body: 'Before tech I ran historical pedicab tours of Charlottetown, guided as a historical interpreter and spent a year teaching English in Lyon. My degree is in History and French.',
+				tags: [
+					{ label: 'PEI Pedicab · 2014–16' },
+					{ label: 'Lyon, France' },
+					{ label: 'B.A. History and French' },
+				],
+				link: { label: 'The rest of me', href: '/#offclock' },
+				image: {
+					alt: 'Charlottetown streetscape',
+					brief: 'Pedicab or Charlottetown streetscape',
+					tone: 'canvas',
+				},
+			},
+		],
+	},
+
+	offTheClock: {
+		label: 'Off the clock',
+		heading: 'The rest of me',
+		body: "When I'm not at a keyboard I'm usually outside with Toby, playing hockey or ultimate, or squeezing in a round of disc golf. A good weekend has at least two of those in it.",
+		interests: ['Disc golf', 'Ultimate frisbee', 'Hockey', 'Toby (dog)'],
+		education: [
+			'B.A. History and French (UPEI)',
+			'Full Stack Web Development (Lighthouse Labs)',
+		],
+		languages: ['English', 'French'],
+		images: [
+			{ alt: 'Toby', brief: 'Toby', tone: 'ember' },
+			{ alt: 'Playing hockey', brief: 'Hockey', tone: 'line' },
+			{ alt: 'Ultimate or disc golf', brief: 'Ultimate or disc golf', tone: 'canvas' },
+		],
+	},
+
+	contact: {
+		heading: 'Say hello',
+		body: "I'm open to frontend, full-stack and product roles, and always up for a good conversation about disc golf courses.",
+	},
+
+	footer: {
+		note: 'Built with Next.js and Tailwind CSS.',
+	},
+
+	work: {
+		heading: 'Work history',
+		intro: 'Five technical roles since 2017, the last two on large SaaS products. Before that, a decade of tourism, events and community work on the Island, which is where I learned to explain things to people.',
+		roles: [
+			{
+				title: 'Programmer Analyst',
+				company: 'Maximus Canada',
+				location: 'Charlottetown, PEI',
+				dates: 'June 2025 – present',
+				summary:
+					'Building features for a healthcare SaaS platform covering claims, enrolment and drug information, on the modernization team.',
+				highlights: [
+					'Mostly frontend in Next.js, plus Python data transformers and full-stack tickets using FHIR, Structured Data Capture and server-driven UI.',
+					'Set up pre-commit hooks and linting, co-led the move to an NX monorepo, and proposed the team-wide PR and ticket naming convention.',
+					'Work AI-first every day, including agentic programming and custom Copilot skills for the team.',
+					'Onboard new developers and helped run a developer hiring cycle.',
+				],
+			},
+			{
+				title: 'Senior Frontend Engineer I',
+				company: 'Sensei Labs',
+				location: 'Toronto (remote)',
+				dates: 'January 2020 – July 2024',
+				summary:
+					'Feature development on Conductor, an enterprise transformation SaaS platform.',
+				highlights: [
+					'Led the Grid Builder as feature expert, through documentation and launch.',
+					'Built task and file management, data grids, widget layouts, admin configuration, and chart and report tools.',
+					'Modernized the stack (TypeScript, Redux, Webpack) and maintained the internal component library.',
+					'Mentored junior developers and took part in backlog grooming and roadmap planning.',
+				],
+			},
+			{
+				title: 'Frontend Developer',
+				company: 'Widerfunnel',
+				location: 'Vancouver, BC',
+				dates: 'February 2018 – August 2019',
+				summary: 'Built A/B and multivariate test variations for enterprise clients.',
+				highlights: [
+					'Shipped experiments in JavaScript with Optimizely, Google Optimize and VWO.',
+					'Ran code reviews, QA, and analytics and tracking setup.',
+				],
+			},
+		],
+		earlier: [
+			'Frontend Developer, Forge and Smith (Vancouver), 2017',
+			'Frontend Developer intern, Pivot & Pilot (Vancouver), 2017',
+			'Co-owner, Glenaladale Disc Golf Course, 2021 – present',
+			'Owner and operator, PEI Pedicab, 2014 – 2016',
+		],
+	},
+};
