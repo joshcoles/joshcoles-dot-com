@@ -2,7 +2,7 @@ import type { SiteContent } from './types';
 
 /**
  * All copy for the site. Drafted from the "Master Career Profile (Source of Truth)" doc and the
- * "Josh Coles Site Wireframe" design (v2, home base). Lines marked TODO need Josh's check.
+ * "Josh Coles Site Wireframe" design (v2, home base).
  */
 export const site: SiteContent = {
 	person: {
@@ -11,8 +11,6 @@ export const site: SiteContent = {
 		timezone: 'Atlantic time',
 		email: 'josh@joshcoles.com',
 		linkedin: 'https://www.linkedin.com/in/joshcoles/',
-		// TODO: add the resume PDF to /public and set this to '/josh-coles-resume.pdf'.
-		resumePdf: undefined,
 	},
 
 	meta: {
@@ -47,7 +45,7 @@ export const site: SiteContent = {
 	workStrip: {
 		label: "Where I've built things",
 		employers: [
-			{ name: 'Maximus Canada', years: '2025–now' },
+			{ name: 'Maximus Canada', years: '2025–26' },
 			{ name: 'Sensei Labs', years: '2020–24' },
 			{ name: 'Widerfunnel', years: '2018–19' },
 		],
@@ -70,8 +68,7 @@ export const site: SiteContent = {
 				tag: 'Building',
 				tone: 'ember',
 				title: 'A disc golf course for Charlottetown',
-				// TODO: replace with a real status update on the City of Charlottetown course.
-				body: "I'm designing a new course with the City of Charlottetown. More on where the design and build stand soon.",
+				body: "I'm designing a new course with the City of Charlottetown. It's under development now, with plans to open in spring 2027.",
 				link: { label: 'Disc golf', href: '/#disc-golf' },
 			},
 			{
@@ -79,7 +76,11 @@ export const site: SiteContent = {
 				tone: 'line',
 				title: 'Glenaladale Disc Golf Course',
 				body: "Our 18-hole course draws thousands of visitors a year. It's the off-season, so we're planning next year's leagues and events.",
-				// TODO: add the Glenaladale website URL as an external link.
+				link: {
+					label: 'Glenaladale website',
+					href: 'https://www.glenaladalediscgolf.com',
+					external: true,
+				},
 			},
 		],
 	},
@@ -92,7 +93,7 @@ export const site: SiteContent = {
 			{
 				id: 'code',
 				title: 'Code',
-				body: "Frontend and full-stack work on SaaS products, from a healthcare claims platform to enterprise transformation tools. These days that means Next.js, Python, FHIR and an AI-first workflow, plus the standards and tooling that keep a team's code healthy.",
+				body: "Frontend and full-stack work on SaaS products, from a healthcare claims platform to enterprise transformation tools. Lately that's meant Next.js, Python, FHIR and an AI-first workflow, plus the standards and tooling that keep a team's code healthy.",
 				tags: [
 					{ label: 'Next.js' },
 					{ label: 'TypeScript' },
@@ -109,10 +110,8 @@ export const site: SiteContent = {
 			{
 				id: 'disc-golf',
 				title: 'Disc golf',
-				// TODO: confirm the course location (design says Mount Stewart, profile says Tracadie Cross).
 				body: "I'm one of four co-owners of Glenaladale in Tracadie Cross. I run memberships, leagues, merch and tournament planning, share the course design and upkeep, and work with Disc Golf PEI. Now I'm designing a new course for the City of Charlottetown.",
 				tags: [
-					// TODO: confirm the "38th in Canada" ranking before launch.
 					{ label: '38th in Canada', highlight: true },
 					{ label: 'City of Charlottetown build' },
 				],
@@ -186,14 +185,14 @@ export const site: SiteContent = {
 				title: 'Programmer Analyst',
 				company: 'Maximus Canada',
 				location: 'Charlottetown, PEI',
-				dates: 'June 2025 – present',
+				dates: 'June 2025 – November 2026',
 				summary:
-					'Building features for a healthcare SaaS platform covering claims, enrolment and drug information, on the modernization team.',
+					'Built features for a healthcare SaaS platform covering claims, enrolment and drug information, on the modernization team.',
 				highlights: [
 					'Mostly frontend in Next.js, plus Python data transformers and full-stack tickets using FHIR, Structured Data Capture and server-driven UI.',
 					'Set up pre-commit hooks and linting, co-led the move to an NX monorepo, and proposed the team-wide PR and ticket naming convention.',
-					'Work AI-first every day, including agentic programming and custom Copilot skills for the team.',
-					'Onboard new developers and helped run a developer hiring cycle.',
+					'Worked AI-first every day, including agentic programming and custom Copilot skills for the team.',
+					'Onboarded new developers and helped run a developer hiring cycle.',
 				],
 			},
 			{
