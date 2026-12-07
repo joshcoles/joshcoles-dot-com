@@ -189,8 +189,8 @@ pollute the numbers. Reports are in the Firebase console (Analytics) or at
 
 ## History and plans
 
-- `v2-final` (git tag) is the last version of the old React site. Until launch, `v2/` also holds
-  that code for reference; it is deleted before `v3` merges into `master`.
+- `v2-final` (git tag) is the last version of the old React site (`git checkout v2-final` to
+  look at it). `v3.0` is the launch of this one.
 - Planned: move the content in `site.ts` into Firestore and add a sign-in-protected `/admin`
   page to edit it (so "Right now" can be updated from a phone). `site.ts` and `types.ts` are
   shaped so components won't need to change much when that happens.

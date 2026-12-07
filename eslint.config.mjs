@@ -13,7 +13,6 @@ const eslintConfig = defineConfig([
 		'build/**',
 		'next-env.d.ts',
 		// Old site kept for reference until v3 merges.
-		'v2/**',
 	]),
 ]);
 
