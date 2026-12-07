@@ -75,6 +75,8 @@ export interface SiteContent {
 		title: string;
 		description: string;
 		url: string;
+		/** Google Analytics 4 measurement ID. Only loads on the live domain. */
+		analyticsId?: string;
 	};
 	nav: SiteLink[];
 	hero: {
@@ -117,6 +119,7 @@ export interface SiteContent {
 		body: string;
 	};
 	footer: {
+		/** Optional line on the right of the footer. Leave empty to hide it. */
 		note: string;
 	};
 	work: {
@@ -124,5 +127,11 @@ export interface SiteContent {
 		intro: string;
 		roles: Role[];
 		earlier: string[];
+	};
+	notFound: {
+		label: string;
+		heading: string;
+		body: string;
+		links: SiteLink[];
 	};
 }

@@ -8,7 +8,7 @@ export default function Footer() {
 				<span>
 					© {new Date().getFullYear()} {site.person.name} · {site.person.location}
 				</span>
-				<span>{site.footer.note}</span>
+				{site.footer.note && <span>{site.footer.note}</span>}
 			</footer>
 		</Container>
 	);

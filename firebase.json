@@ -3,6 +3,12 @@
 		"public": "out",
 		"ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
 		"cleanUrls": true,
-		"trailingSlash": false
+		"trailingSlash": false,
+		"headers": [
+			{
+				"source": "/opengraph-image",
+				"headers": [{ "key": "Content-Type", "value": "image/png" }]
+			}
+		]
 	}
 }

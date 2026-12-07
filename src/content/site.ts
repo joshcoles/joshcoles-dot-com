@@ -16,23 +16,20 @@ export const site: SiteContent = {
 	meta: {
 		title: 'Josh Coles · Developer in Charlottetown, PEI',
 		description:
-			'Frontend-focused developer in Charlottetown, PEI. I build web products, co-own Glenaladale Disc Golf Course, and make things for the Island.',
+			'Software developer in Charlottetown, PEI, and co-owner of Glenaladale Disc Golf.',
 		url: 'https://joshcoles.com',
+		// Google Analytics 4 measurement ID. Public by design (it ships in the page).
+		analyticsId: 'G-WTLF9J55L4',
 	},
 
-	nav: [
-		{ label: 'Right now', href: '/#now' },
-		{ label: 'Things I do', href: '/#things' },
-		{ label: 'Work', href: '/work' },
-		{ label: 'Off the clock', href: '/#offclock' },
-	],
+	nav: [{ label: 'Work History', href: '/work' }],
 
 	hero: {
 		availability: 'Open to work · Remote · Charlottetown, PEI',
 		availabilityShort: 'Open to work · Remote · PEI',
 		headline:
-			"Hi, I'm Josh. I build web products, run a disc golf course, and make things for the Island.",
-		intro: "I'm a frontend-focused developer in Charlottetown with 8+ years of building for the web, most recently on large SaaS platforms in healthcare and enterprise. Away from the keyboard I co-own Glenaladale Disc Golf Course, and I'm happiest when I'm making something from scratch.",
+			"Hi, I'm Josh. I'm a software developer, and I run a disc golf course on Prince Edward Island.",
+		intro: "I'm a frontend-leaning developer with nearly 10 years of experience in the industry, most recently in SaaS. Away from the keyboard I co-own Glenaladale Disc Golf Course, and I live in Charlottetown with my wife Emma and my dog, Toby.",
 		primaryCta: { label: 'Say hello', href: '/#contact' },
 		secondaryCta: { label: "What I'm looking for", href: '/#now' },
 		image: {
@@ -63,14 +60,14 @@ export const site: SiteContent = {
 				tag: 'Looking',
 				tone: 'accent',
 				title: 'My next role',
-				body: "Frontend, full-stack and product roles, remote or on PEI. Healthcare and AI-driven products interest me most, and I'm open to agency work and to roles beyond tech for the right fit.",
+				body: "Frontend, full-stack and product roles, remote or on PEI. I'm also open to anything that I find interesting, including outside of tech.",
 				link: { label: 'Get in touch', href: '/#contact' },
 			},
 			{
 				tag: 'Building',
 				tone: 'ember',
 				title: 'A disc golf course for Charlottetown',
-				body: "I'm designing a new course with the City of Charlottetown. It's under development now, with plans to open in spring 2027.",
+				body: "We're designing and building a new course with the City of Charlottetown. It's under development now, with plans to open in spring 2027.",
 				link: { label: 'Disc golf', href: '/#disc-golf' },
 			},
 			{
@@ -89,13 +86,13 @@ export const site: SiteContent = {
 
 	thingsIDo: {
 		label: 'Things I do',
-		heading: 'Four ways I spend my time',
-		intro: 'What ties them together: I like building things end to end, from the first sketch to the thing people actually use.',
+		heading: 'From the keyboard to the course',
+		intro: "I like to keep busy. Sometimes that's doing things on the internet, other times cutting grass at the course.",
 		activities: [
 			{
 				id: 'code',
 				title: 'Code',
-				body: "Frontend and full-stack work on SaaS products, from a healthcare claims platform to enterprise transformation tools. Lately that's meant Next.js, Python, FHIR and an AI-first workflow, plus the standards and tooling that keep a team's code healthy.",
+				body: "Frontend and full-stack work on SaaS products, from a healthcare claims platform to enterprise transformation tools. In recent years I've made the switch to an agentic, AI-first workflow and I plan on continuing to ride that wave.",
 				tags: [
 					{ label: 'Next.js' },
 					{ label: 'TypeScript' },
@@ -114,7 +111,7 @@ export const site: SiteContent = {
 			{
 				id: 'disc-golf',
 				title: 'Disc golf',
-				body: "I'm one of four co-owners of Glenaladale in Tracadie Cross. I run memberships, leagues, merch and tournament planning, share the course design and upkeep, and work with Disc Golf PEI. Now I'm designing a new course for the City of Charlottetown.",
+				body: "I'm one of three co-owners of Glenaladale Disc Golf. I manage membership packages, leagues, merch and tournament planning, and share course design and upkeep duties with my partners Patrick and Andrew. We're currently building a new course for the City of Charlottetown.",
 				tags: [
 					{ label: '38th in Canada', highlight: true },
 					{ label: 'City of Charlottetown build' },
@@ -131,7 +128,7 @@ export const site: SiteContent = {
 			{
 				id: 'design',
 				title: 'Design',
-				body: 'Logos, jerseys and course graphics for Glenaladale and for friends. Often the projects I enjoy most.',
+				body: "I love sports aesthetics and often find myself designing team jerseys or logos in the ultimate frisbee community. I also create all of Glenaladale's content, and lead the art direction when we outsource work like our main logo or disc stamps.",
 				image: {
 					alt: "Four of Josh's designs: a Fall Doubles league poster and a 2026 disc release promo for Glenaladale, a hoodie for the Red Island Beach Ultimate Tournament, and red tree-root jerseys worn by an ultimate team",
 					src: '/images/design-collage.webp',
@@ -141,11 +138,11 @@ export const site: SiteContent = {
 			},
 			{
 				id: 'home-and-away',
-				title: 'Home and away',
-				body: 'Before tech I ran historical pedicab tours of Charlottetown, guided as a historical interpreter and spent a year teaching English in Lyon. My degree is in History and French.',
+				title: 'Past lives',
+				body: 'Before tech I worked in tourism, including starting a small historic tour company. After university I spent a year teaching English in Lyon, bartended and worked various coordinator roles.',
 				tags: [
-					{ label: 'PEI Pedicab · 2014–16' },
-					{ label: 'Lyon, France' },
+					{ label: 'Business: PEI Pedicab' },
+					{ label: 'Taught English in France' },
 					{ label: 'B.A. History and French' },
 				],
 				link: { label: 'The rest of me', href: '/#offclock' },
@@ -163,7 +160,7 @@ export const site: SiteContent = {
 	offTheClock: {
 		label: 'Off the clock',
 		heading: 'The rest of me',
-		body: "When I'm not at a keyboard I'm usually outside with Toby, playing hockey or ultimate, or squeezing in a round of disc golf. A good weekend has at least two of those in it.",
+		body: "When I'm offline I'm usually outside with Toby, playing hockey, disc golf or ultimate, or driving around PEI with my wife finding new things to eat.",
 		interests: ['Disc golf', 'Ultimate frisbee', 'Hockey', 'Toby (dog)'],
 		education: [
 			'B.A. History and French (UPEI)',
@@ -172,7 +169,7 @@ export const site: SiteContent = {
 		languages: ['English', 'French'],
 		images: [
 			{
-				alt: 'Toby, a scruffy grey terrier, posing cheek to cheek with Josh',
+				alt: 'Toby, a scruffy grey schnauzer, posing cheek to cheek with Josh',
 				src: '/images/toby.webp',
 				position: '50% 45%',
 				brief: 'Toby',
@@ -201,7 +198,7 @@ export const site: SiteContent = {
 	},
 
 	footer: {
-		note: 'Built with Next.js and Tailwind CSS.',
+		note: '',
 	},
 
 	work: {
@@ -253,6 +250,16 @@ export const site: SiteContent = {
 			'Frontend Developer intern, Pivot & Pilot (Vancouver), 2017',
 			'Co-owner, Glenaladale Disc Golf Course, 2021 – present',
 			'Owner and operator, PEI Pedicab, 2014 – 2016',
+		],
+	},
+
+	notFound: {
+		label: '404',
+		heading: 'Out of bounds',
+		body: "That page doesn't exist, or it has moved. Take your penalty stroke and head back to the fairway.",
+		links: [
+			{ label: 'Back to home', href: '/' },
+			{ label: 'See my work', href: '/work' },
 		],
 	},
 };

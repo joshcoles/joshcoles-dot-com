@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { DM_Sans } from 'next/font/google';
+import Analytics from '@/components/layout/Analytics';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import ServiceWorkerCleanup from '@/components/layout/ServiceWorkerCleanup';
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
 		locale: 'en_CA',
 		type: 'website',
 	},
+	twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -41,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 				</main>
 				<Footer />
 				<ServiceWorkerCleanup />
+				<Analytics />
 			</body>
 		</html>
 	);
