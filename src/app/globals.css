@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens from the "Josh Coles Site Wireframe" (v2, home base).
+ * Use the semantic names in components (bg-surface, text-sand, border-line), never raw hex.
+ */
+@theme {
+	/* Surfaces, darkest to lightest */
+	--color-canvas: #210f04; /* page background */
+	--color-surface: #452103; /* header, alternating sections, tiles */
+	--color-ember: #690500; /* contact panel, image placeholders, highlight badge */
+	--color-line: #934b00; /* borders, secondary badge */
+
+	/* Accent */
+	--color-accent: #bb6b00; /* primary buttons, availability badge */
+	--color-label: #e39a45; /* small uppercase eyebrow labels */
+
+	/* Text */
+	--color-cream: #f5e9da; /* headings, primary text */
+	--color-sand: #d9c3a8; /* body and secondary text */
+	--color-linen: #ebd9c3; /* body text on ember */
+
+	--font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+
+	--container-page: 70rem; /* 1120px content width */
+}
+
+@layer base {
+	html {
+		scroll-behavior: smooth;
+		scroll-padding-top: 1.5rem;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+	}
+
+	body {
+		@apply bg-canvas font-sans leading-normal text-cream antialiased;
+	}
+
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-label;
+	}
+}
