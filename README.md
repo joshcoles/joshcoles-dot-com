@@ -85,12 +85,14 @@ handle layout. Change the text, run `npm run dev` and check it.
 
 1. Put the original in `photos-raw/` (ignored by git, so originals stay private and the repo stays
    small).
-2. Make a web copy in `public/images/`: about 1,200 to 1,600 px on the long edge, WebP, with
-   metadata stripped. Phone photos carry the GPS location they were taken at, and that must not
+2. Make a web copy in `public/images/`: WebP, about twice the widest size it displays at (1,100 px
+   wide for the "Things I do" tiles, 880 px for the hero, 800 px for the small photos), with
+   metadata stripped. Images aren't resized at request time, so a bigger file is just wasted
+   download. Phone photos carry the GPS location they were taken at, and that must not
    be published. `sharp` is already installed with Next:
 
     ```sh
-    node -e "require('sharp')('photos-raw/NAME.jpg').rotate().resize({width:1600,height:1600,fit:'inside',withoutEnlargement:true}).webp({quality:78}).toFile('public/images/NAME.webp')"
+    node -e "require('sharp')('photos-raw/NAME.jpg').rotate().resize({width:1100,withoutEnlargement:true}).webp({quality:70}).toFile('public/images/NAME.webp')"
     ```
 
     `.rotate()` applies the phone's orientation, and sharp drops EXIF and GPS data by default.
@@ -100,6 +102,10 @@ handle layout. Change the text, run `npm run dev` and check it.
    `position` (CSS `object-position`, e.g. `'60% 40%'`) to move the focus.
 
 A slot without `src` shows a dashed placeholder naming the shot it wants.
+
+Browsers cache files in `/images/` for a week. If you replace a photo but keep its file name,
+returning visitors may see the old one for up to a week; give the new file a new name if that
+matters.
 
 ### Add a page
 
@@ -143,7 +149,8 @@ firebase deploy --only hosting
 Roll back from the Firebase console (Hosting → release history) if something goes wrong.
 
 Hosting config is in `firebase.json`: clean URLs (`/work`, not `/work.html`), no trailing
-slashes, and a header that serves the extensionless share card as a PNG. Firebase serves
+slashes, a header that serves the extensionless share card as a PNG, and cache headers: a year
+for `/_next/static/` (file names change on every build) and a week for `/images/`. Firebase serves
 `out/404.html` for unknown paths automatically.
 
 ## Analytics

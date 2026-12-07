@@ -19,7 +19,7 @@ export const site: SiteContent = {
 			'Software developer in Charlottetown, PEI, and co-owner of Glenaladale Disc Golf.',
 		url: 'https://joshcoles.com',
 		// Google Analytics 4 measurement ID. Public by design (it ships in the page).
-		analyticsId: 'G-WTLF9J55L4',
+		analyticsId: 'G-EMW78LM3NM',
 	},
 
 	nav: [{ label: 'Work History', href: '/work' }],
