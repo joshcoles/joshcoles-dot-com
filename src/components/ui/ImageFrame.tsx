@@ -33,6 +33,7 @@ export default function ImageFrame({
 					sizes={sizes}
 					priority={priority}
 					className="object-cover"
+					style={image.position ? { objectPosition: image.position } : undefined}
 				/>
 			</div>
 		);

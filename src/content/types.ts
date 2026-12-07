@@ -23,6 +23,8 @@ export interface ImageSlot {
 	alt: string;
 	/** Path under /public. Until set, a labelled placeholder is shown. */
 	src?: string;
+	/** CSS object-position for the crop focus, e.g. '60% 40%'. Defaults to center. */
+	position?: string;
 	/** What the photo should be, shown on the placeholder. */
 	brief: string;
 	tone: Tone;
