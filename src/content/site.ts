@@ -33,10 +33,10 @@ export const site: SiteContent = {
 		primaryCta: { label: 'Say hello', href: '/#contact' },
 		secondaryCta: { label: "What I'm looking for", href: '/#now' },
 		image: {
-			alt: 'Josh, Emma and their dog Toby standing in the snow',
+			alt: 'Josh in a cap and yellow t-shirt, standing near a disc golf basket on a wooded course',
 			src: '/images/hero.webp',
-			position: '50% 60%',
-			brief: 'Josh and Toby, candid (outdoors, warm light, 5:6)',
+			position: '50% 30%',
+			brief: 'Portrait of Josh (5:6)',
 			tone: 'ember',
 		},
 	},
