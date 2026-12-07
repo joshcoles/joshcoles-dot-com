@@ -16,7 +16,7 @@ export const site: SiteContent = {
 	meta: {
 		title: 'Josh Coles · Developer in Charlottetown, PEI',
 		description:
-			'Software developer in Charlottetown, PEI, and co-owner of Glenaladale Disc Golf.',
+			'Software developer in Charlottetown, PEI, with nearly 10 years of frontend and full-stack experience, and co-owner of Glenaladale Disc Golf.',
 		url: 'https://joshcoles.com',
 		// Google Analytics 4 measurement ID. Public by design (it ships in the page).
 		analyticsId: 'G-EMW78LM3NM',

@@ -3,10 +3,25 @@ import Button from '@/components/ui/Button';
 import Container from '@/components/ui/Container';
 import Eyebrow from '@/components/ui/Eyebrow';
 import { site } from '@/content/site';
+import { alt, contentType, size } from '../opengraph-image';
+
+const title = `Work history · ${site.person.name}`;
+const description = `${site.person.name}'s work history: frontend and full-stack roles at Maximus Canada, Sensei Labs and Widerfunnel.`;
 
 export const metadata: Metadata = {
-	title: `Work history · ${site.person.name}`,
-	description: `${site.person.name}'s work history: frontend and full-stack roles at Maximus Canada, Sensei Labs and Widerfunnel.`,
+	title,
+	description,
+	// A page's openGraph replaces the layout's whole object (share image included), so the shared
+	// fields are repeated here.
+	openGraph: {
+		title,
+		description,
+		url: '/work',
+		siteName: site.person.name,
+		locale: 'en_CA',
+		type: 'website',
+		images: [{ url: '/opengraph-image', ...size, type: contentType, alt }],
+	},
 };
 
 export default function WorkPage() {
