@@ -191,6 +191,9 @@ pollute the numbers. Reports are in the Firebase console (Analytics) or at
 
 - `v2-final` (git tag) is the last version of the old React site (`git checkout v2-final` to
   look at it). `v3.0` is the launch of this one.
-- Planned: move the content in `site.ts` into Firestore and add a sign-in-protected `/admin`
-  page to edit it (so "Right now" can be updated from a phone). `site.ts` and `types.ts` are
+- Planned: move the content in `site.ts` into Postgres (on Neon) and add a sign-in-protected
+  `/admin` page to edit it (so "Right now" can be updated from a phone). The plan, its progress
+  and the decisions behind it are in [`ROADMAP.md`](ROADMAP.md). `site.ts` and `types.ts` are
   shaped so components won't need to change much when that happens.
+- Working on this with Claude Code: `CLAUDE.md` has the rules and the facts that matter, and
+  `.claude/skills/` holds the commit and handoff skills, so sessions on any device behave the same.

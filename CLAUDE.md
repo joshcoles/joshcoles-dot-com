@@ -1,0 +1,48 @@
+# joshcoles.com: notes for Claude
+
+@AGENTS.md
+
+## Start of every session
+
+1. Read the **Now** section at the top of `ROADMAP.md`. It says which branch is in progress, what
+   was done last and what comes next. Sessions don't share chat history, so this is the handoff.
+2. If Josh names a branch, check it out and continue there. Otherwise ask before starting new work.
+3. `README.md` explains how the site is built and deployed.
+
+At the end of a session, or when Josh is switching devices, run the `handoff` skill.
+
+## Where Josh works
+
+| Setting                                              | Can do                                                                                                                 | Can't do                                                           |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Windows PC, VS Code (PowerShell and Git Bash)        | Everything: run the site, deploy with the Firebase CLI, reach the database (`.env.local`), Neon CLI and Neon MCP tools |                                                                    |
+| Claude Code on the web, from an old MacBook or phone | Read and edit code, run `npm` scripts (lint, typecheck, build) in the cloud sandbox, push branches                     | Reach the database, deploy, use anything that only lives on the PC |
+
+Anything a future session needs must be committed and pushed: local memory and chat history on
+one device are invisible on the others.
+
+## Branches and commits
+
+- `master` is the live site and must stay deployable. Only tiny fixes go straight to it.
+- Everything else gets its own branch, named `<area>/<topic>` (for example `db/schema`,
+  `infra/app-hosting`, `docs/readme`). If the environment only lets you push `claude/...`
+  branches, use `claude/<area>-<topic>`, never a random name.
+- Push before a session ends, even unfinished work (as a commit on the feature branch).
+- Merge to `master` through a pull request, so Josh can review it, including from a phone.
+- Delete branches once merged.
+- Commits follow the `git-commit` skill in `.claude/skills/`: one sentence, no trailers.
+
+## Facts that are easy to get wrong
+
+- **Firebase project:** `portfolio-site-5672a` ("portfolio-site") hosts the site and domains.
+  There is a separate, unrelated project called "Joshcoles-dot-com"
+  (`project--3958760679028477201`). Never use it.
+- **Database:** Postgres on Neon, project `purple-meadow-73313520`, whose main branch is called
+  `production`. The repo is linked through `.neon` (git-ignored). Connection strings live in
+  `.env.local` on the PC only. Never print, paste or commit them. Web sessions have no database
+  access. If one ever needs it, use a Neon dev branch's connection string, never production's.
+- **No ORM.** Queries are hand-written SQL with `pg`. Josh wants to learn Postgres, so explain the
+  SQL you write. Decisions like this are logged in `ROADMAP.md` under Decisions.
+- **Next.js 16** postdates most training data: check `node_modules/next/dist/docs/` first.
+- **v3 launch checklist** (post-launch tasks) is a Claude Doc:
+  https://claude.ai/artifact/NpAU4ZCdGwiF13bfNSev2W. Offer to tick items off when they're done.

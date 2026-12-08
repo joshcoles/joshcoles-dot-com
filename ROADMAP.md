@@ -5,6 +5,21 @@ database and a self-built admin panel. The admin lets copy, images and files (li
 PDF) be changed without a code deploy. It's also a deliberate learning project, so it should
 look well built to someone reading the code.
 
+## Now
+
+_The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
+session._
+
+- **Branch:** `roadmap/web-app`
+- **Last done (2026-12-08):** Linked the Neon project, chose hand-written SQL over Drizzle, and
+  added `CLAUDE.md` plus the `git-commit` and `handoff` skills for working across devices.
+- **Next:** Merge this branch into `master` through a pull request, so every session starts
+  with these docs. Then clean up old branches (`v3`, `gh-pages`, the 2024 dependabot branch,
+  `claude/trusting-archimedes-wx7dhi`). After that, either Phase 1, or Phase 2's schema work on
+  a Neon dev branch (it doesn't need Phase 1 first).
+- **Waiting on Josh:** the rest of Phase 0 (Blaze plan, branch protection, App Hosting region),
+  and turning on "Automatically delete head branches" in the GitHub repo settings.
+
 ## Stack
 
 | Layer              | Choice                                     | Notes                                                                                       |
@@ -145,6 +160,17 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 - [ ] Database backups: confirm Neon's point-in-time restore window; add a scheduled export if
       needed.
 - [ ] README "Architecture" section with a diagram, for anyone reviewing the code.
+
+## Decisions
+
+Newest first. Record the reason, so later sessions don't reopen settled questions.
+
+- **2026-12-08: No ORM.** Queries are hand-written SQL with `pg`, and migrations are plain `.sql`
+  files. Josh wants to learn Postgres directly. (The first draft of this roadmap used Drizzle.)
+- **2026-12-08: Keep Neon's config packages.** `neon.ts`, `@neon/config` and `@neon/env` came
+  with `neon init`. They hold the Neon project settings in code and check the connection strings.
+- **2026-12-08: Postgres on Neon, not Firestore.** The README's earlier plan said Firestore.
+  Relational content with ordering and foreign keys fits Postgres, and learning SQL is a goal.
 
 ## Open questions
 
