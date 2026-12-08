@@ -45,3 +45,4 @@ next-env.d.ts
 
 # Original photos (full size, with location metadata); optimized copies live in public/images.
 photos-raw/
+.neon
