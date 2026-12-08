@@ -5,7 +5,7 @@ description: Josh's rules for making git commits. Read this BEFORE every `git co
 
 # Committing code
 
-Only commit when the user asks. Never push unless the user asks in the same request or explicitly says to.
+Commit when the user asks, in any wording, or when the request clearly implies it: for example "fix this and save it", "wrap this up", or answering yes to a question about committing. Push on the same basis: when the user asks, or when the request clearly implies the work should reach GitHub (it's meant for another device or session, or the user said yes to pushing). If it's genuinely unclear whether the user wants a commit or a push, ask. Never push to `master` anything bigger than a small fix without asking.
 
 ## 1. Look before staging
 
