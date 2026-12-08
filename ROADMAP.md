@@ -12,7 +12,9 @@ look well built to someone reading the code.
 | Framework          | Next.js 16 (App Router), no static export  | Server Components read data; Server Actions write it. No separate API server.               |
 | Hosting            | Firebase App Hosting                       | Same Firebase project (`portfolio-site-5672a`). Cloud Run underneath. Needs the Blaze plan. |
 | Database           | Postgres on Neon                           | Serverless, scales to zero. Database branches for dev and testing.                          |
-| ORM and migrations | Drizzle ORM + drizzle-kit                  | Schema in TypeScript, SQL migration files committed to the repo.                            |
+| Queries            | `pg` (node-postgres) with a pool           | Hand-written SQL, no ORM. Parameterized queries only. App Hosting is a long-running server. |
+| Migrations         | Plain `.sql` files + a small runner        | Numbered files in `db/migrations/`, applied in order, tracked in `schema_migrations`.       |
+| Neon config        | `neon.ts`, `@neon/config`, `@neon/env`     | Neon project settings in code; `@neon/env` checks the connection strings at startup.        |
 | Auth               | Firebase Auth                              | Google sign-in, admin access limited to one allowlisted account.                            |
 | File storage       | Cloud Storage for Firebase                 | Uploads go straight from the browser using signed URLs.                                     |
 | Image processing   | sharp                                      | Resize to WebP and strip EXIF (GPS!) on upload.                                             |
@@ -32,6 +34,9 @@ look well built to someone reading the code.
 - **Check auth in every Server Action.** `proxy.ts` (Next 16's name for middleware) redirects
   signed-out visitors away from `/admin`, but each action verifies the session itself too.
   The Next docs warn that proxy alone isn't enough.
+- **SQL lives in one place.** Every query is in `src/db/`, written as plain parameterized SQL
+  (never built by joining strings). Each query function maps rows to the types in `types.ts`
+  itself, so the rest of the app never sees a raw row.
 - **Check the installed Next docs first.** Next 16 postdates most tutorials:
   `node_modules/next/dist/docs/`.
 
@@ -41,8 +46,8 @@ Things only the account owner can do:
 
 - [ ] Upgrade the Firebase project to the Blaze (pay-as-you-go) plan and set a budget alert
       (for example, $5) in Google Cloud Billing.
-- [ ] Create a Neon account and a project (pick an AWS region close to the App Hosting region,
-      e.g. `us-east`).
+- [x] Create a Neon account and a project. Done 2026-12-08: project `purple-meadow-73313520`,
+      linked with `neon init` (connection strings in `.env.local`, `.neon` git-ignored).
 - [ ] Turn on branch protection for `master` on GitHub (block force pushes and deletion).
 - [ ] Decide the App Hosting region (one close to most visitors; `us-central1` is the default).
 
@@ -66,20 +71,28 @@ Goal: the current site runs on App Hosting instead of static Hosting.
 
 Goal: every page reads its content from Postgres instead of `site.ts`.
 
-- [ ] Add Drizzle, the Neon driver and `drizzle-kit`. Store `DATABASE_URL` in `.env.local`
-      (git-ignored) and in Secret Manager for production.
+- [ ] Add `pg` and `@types/pg`. One shared pool in `src/db/pool.ts`, reading the pooled
+      `DATABASE_URL` through `@neon/env`'s `parseEnv`. Put `DATABASE_URL` in Secret Manager for
+      production (it's already in `.env.local` for local work).
 - [ ] Design the schema from `types.ts`:
     - Tables for repeating content: `roles`, `role_highlights`, `activities`, `status_cards`,
       `employers`, `links`, `media`. Each has a `sort_order` column for reordering.
     - A `sections` table for one-off section copy (hero, contact, footer...), one row per
-      section, its fields validated by a Zod schema.
-    - `created_at` and `updated_at` columns everywhere.
-- [ ] Write the first migration and a seed script that loads the current `site.ts` into the
+      section, its fields stored as `jsonb` and validated by a Zod schema.
+    - `created_at` and `updated_at` columns everywhere, with a trigger keeping `updated_at`
+      current.
+    - Real constraints: foreign keys, `not null`, and a unique sort order within each list.
+- [ ] Write `db/migrations/0001_init.sql` and a runner (`npm run db:migrate`) that applies new
+      files inside a transaction over `DATABASE_URL_UNPOOLED`. The pooled connection breaks
+      schema changes in confusing ways.
+- [ ] Try every migration on a throwaway Neon branch first (`neon checkout <name> --create`),
+      then apply it to production.
+- [ ] Write a seed script (`npm run db:seed`) that loads the current `site.ts` into the
       database.
 - [ ] Add a data layer (`src/db/queries.ts`) that returns the same `SiteContent` shape the
       components use today. Pages switch from importing `site.ts` to calling it, cached with
       `'use cache'` and tagged per section.
-- [ ] Neon branches: `main` for production, `dev` for local work. Later, a throwaway branch for
+- [ ] Neon branches: `production` for the live site, `dev` for local work. Later, a throwaway branch for
       each CI run.
 - [ ] Keep `site.ts` only as seed data.
 
