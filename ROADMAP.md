@@ -10,10 +10,10 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** none in progress. Start the next piece of work on a new branch off `master`.
+- **Branch:** none in progress. Start the next piece of work on a new branch off `main`.
 - **Last done (2026-12-08):** Linked the Neon project, chose hand-written SQL over Drizzle, added
-  `CLAUDE.md` plus the `git-commit` and `handoff` skills, merged it all to `master` (PR #2), and
-  deleted the old branches. `master` is the only branch.
+  `CLAUDE.md` plus the `git-commit` and `handoff` skills, merged it all (PR #2), deleted
+  the old branches, and renamed `master` to `main`. `main` is the only branch.
 - **Next:** pick one:
     - **Phase 1** (`infra/app-hosting`): move the site to App Hosting. Needs the Blaze plan first.
     - **Phase 2 schema work** (`db/schema`): write `db/migrations/0001_init.sql` and the migration
@@ -65,7 +65,7 @@ Things only the account owner can do:
       (for example, $5) in Google Cloud Billing.
 - [x] Create a Neon account and a project. Done 2026-12-08: project `purple-meadow-73313520`,
       linked with `neon init` (connection strings in `.env.local`, `.neon` git-ignored).
-- [ ] Turn on branch protection for `master` on GitHub (block force pushes and deletion).
+- [ ] Turn on branch protection for `main` on GitHub (block force pushes and deletion).
 - [ ] Decide the App Hosting region (one close to most visitors; `us-central1` is the default).
 
 ## Phase 1: Move to a server (no visible change)
@@ -78,11 +78,11 @@ Goal: the current site runs on App Hosting instead of static Hosting.
 - [ ] Check every route still renders, including `/opengraph-image`, `sitemap.xml`, `robots.txt`
       and the 404 page. Move the cache headers from `firebase.json` to `next.config.ts`.
 - [ ] Add `apphosting.yaml` (instance settings, env vars).
-- [ ] Create an App Hosting backend connected to the GitHub repo, deploying from `master`.
+- [ ] Create an App Hosting backend connected to the GitHub repo, deploying from `main`.
 - [ ] Test on the App Hosting URL, then move the custom domain from Hosting to App Hosting.
       Keep the old Hosting site deployed until the new one is confirmed, so rollback is just
       switching the domain back.
-- [ ] Update the README: how deploys work now (push to `master`).
+- [ ] Update the README: how deploys work now (push to `main`).
 
 ## Phase 2: Database (no visible change)
 
@@ -166,6 +166,11 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 ## Decisions
 
 Newest first. Record the reason, so later sessions don't reopen settled questions.
+
+- **2026-12-08: Default branch renamed from `master` to `main`.** It's the current convention,
+  and nothing depended on the old name yet (no CI, branch protection or App Hosting). An older
+  clone (such as one on the MacBook) needs `git branch -m master main`, `git fetch origin`,
+  `git branch -u origin/main main` and `git remote set-head origin -a`.
 
 - **2026-12-08: No ORM.** Queries are hand-written SQL with `pg`, and migrations are plain `.sql`
   files. Josh wants to learn Postgres directly. (The first draft of this roadmap used Drizzle.)

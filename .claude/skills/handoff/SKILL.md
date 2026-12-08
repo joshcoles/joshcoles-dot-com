@@ -30,7 +30,7 @@ what was finished, what's half done, what was decided, and what's waiting on Jos
 - Commit following the `git-commit` skill. Unfinished code is fine as a commit on a feature
   branch, as long as the message says what state it's in. Never commit `.env*` or other secrets.
 - Running this skill is Josh's go-ahead to push the **current feature branch**
-  (`git push -u origin <branch>`). If the current branch is `master`, ask first. Never force-push.
+  (`git push -u origin <branch>`). If the current branch is `main`, ask first. Never force-push.
 
 ## 4. Report
 

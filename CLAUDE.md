@@ -23,12 +23,12 @@ one device are invisible on the others.
 
 ## Branches and commits
 
-- `master` is the live site and must stay deployable. Only tiny fixes go straight to it.
+- `main` is the live site and must stay deployable. Only tiny fixes go straight to it.
 - Everything else gets its own branch, named `<area>/<topic>` (for example `db/schema`,
   `infra/app-hosting`, `docs/readme`). If the environment only lets you push `claude/...`
   branches, use `claude/<area>-<topic>`, never a random name.
 - Push before a session ends, even unfinished work (as a commit on the feature branch).
-- Merge to `master` through a pull request, so Josh can review it, including from a phone.
+- Merge to `main` through a pull request, so Josh can review it, including from a phone.
 - Delete branches once merged.
 - Commits follow the `git-commit` skill in `.claude/skills/`: one sentence, no trailers.
 
