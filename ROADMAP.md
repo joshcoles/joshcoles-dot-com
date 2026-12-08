@@ -19,7 +19,7 @@ session._
     - **Phase 2 schema work** (`db/schema`): write `db/migrations/0001_init.sql` and the migration
       runner, tried on a Neon dev branch. Doesn't need Phase 1, but needs the PC (database
       access).
-- **Waiting on Josh:** the rest of Phase 0 (Blaze plan, branch protection, App Hosting region),
+- **Waiting on Josh:** the rest of Phase 0 (branch protection, App Hosting region),
   and turning on "Automatically delete head branches" in the GitHub repo settings.
 
 ## Stack
@@ -61,12 +61,16 @@ session._
 
 Things only the account owner can do:
 
-- [ ] Upgrade the Firebase project to the Blaze (pay-as-you-go) plan and set a budget alert
-      (for example, $5) in Google Cloud Billing.
-- [x] Create a Neon account and a project. Done 2026-12-08: project `purple-meadow-73313520`,
-      linked with `neon init` (connection strings in `.env.local`, `.neon` git-ignored).
+- [x] Upgrade the Firebase project to the Blaze (pay-as-you-go) plan and set a budget alert.
+      Done: `portfolio-site` is on Blaze. A $5/month budget on the whole billing account emails
+      at 50%, 90% and 100% (alerts only; it doesn't stop charges).
+- [x] Create a Neon account and a project. Done 2026-12-08: project "portfolio-site"
+      (`purple-meadow-73313520`), AWS US East (Ohio) `aws-us-east-2`, Postgres 18. Linked with
+      `neon init` (connection strings in `.env.local`, `.neon` git-ignored).
 - [ ] Turn on branch protection for `main` on GitHub (block force pushes and deletion).
-- [ ] Decide the App Hosting region (one close to most visitors; `us-central1` is the default).
+- [ ] Decide the App Hosting region. The database is in Ohio (`aws-us-east-2`), so pick the
+      closest region App Hosting offers: `us-east4` (Northern Virginia) if available, otherwise
+      `us-central1` (Iowa). Pages are cached, so this mostly affects admin saves and cache misses.
 
 ## Phase 1: Move to a server (no visible change)
 

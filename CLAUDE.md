@@ -34,10 +34,11 @@ one device are invisible on the others.
 
 ## Facts that are easy to get wrong
 
-- **Firebase project:** `portfolio-site-5672a` ("portfolio-site") hosts the site and domains.
-  There is a separate, unrelated project called "Joshcoles-dot-com"
-  (`project--3958760679028477201`). Never use it.
-- **Database:** Postgres on Neon, project `purple-meadow-73313520`, whose main branch is called
+- **Firebase project:** `portfolio-site-5672a` ("portfolio-site") hosts the site and domains,
+  on the Blaze plan. An unrelated project called "Joshcoles-dot-com"
+  (`project--3958760679028477201`) used to cause mix-ups; Josh deleted it on 2026-12-08. If it
+  shows up anywhere, don't use it.
+- **Database:** Postgres on Neon, project "portfolio-site" (`purple-meadow-73313520`) in AWS US East (Ohio), whose main branch is called
   `production`. The repo is linked through `.neon` (git-ignored). Connection strings live in
   `.env.local` on the PC only. Never print, paste or commit them. Web sessions have no database
   access. If one ever needs it, use a Neon dev branch's connection string, never production's.
