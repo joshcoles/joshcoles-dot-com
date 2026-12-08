@@ -24,21 +24,21 @@ session._
 
 ## Stack
 
-| Layer              | Choice                                     | Notes                                                                                       |
-| ------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| Framework          | Next.js 16 (App Router), no static export  | Server Components read data; Server Actions write it. No separate API server.               |
-| Hosting            | Firebase App Hosting                       | Same Firebase project (`portfolio-site-5672a`). Cloud Run underneath. Needs the Blaze plan. |
-| Database           | Postgres on Neon                           | Serverless, scales to zero. Database branches for dev and testing.                          |
-| Queries            | `pg` (node-postgres) with a pool           | Hand-written SQL, no ORM. Parameterized queries only. App Hosting is a long-running server. |
-| Migrations         | Plain `.sql` files + a small runner        | Numbered files in `db/migrations/`, applied in order, tracked in `schema_migrations`.       |
-| Neon config        | `neon.ts`, `@neon/config`, `@neon/env`     | Neon project settings in code; `@neon/env` checks the connection strings at startup.        |
-| Auth               | Firebase Auth                              | Google sign-in, admin access limited to one allowlisted account.                            |
-| File storage       | Cloud Storage for Firebase                 | Uploads go straight from the browser using signed URLs.                                     |
-| Image processing   | sharp                                      | Resize to WebP and strip EXIF (GPS!) on upload.                                             |
-| Validation         | Zod                                        | One schema per form, shared by the client form and the Server Action.                       |
-| Testing            | Vitest (unit), Playwright (end-to-end)     |                                                                                             |
-| CI                 | GitHub Actions                             | Lint, typecheck, test and build on every push.                                              |
-| Secrets            | Cloud Secret Manager via `apphosting.yaml` | `DATABASE_URL` and the like never live in the repo.                                         |
+| Layer            | Choice                                     | Notes                                                                                       |
+| ---------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Framework        | Next.js 16 (App Router), no static export  | Server Components read data; Server Actions write it. No separate API server.               |
+| Hosting          | Firebase App Hosting                       | Same Firebase project (`portfolio-site-5672a`). Cloud Run underneath. Needs the Blaze plan. |
+| Database         | Postgres on Neon                           | Serverless, scales to zero. Database branches for dev and testing.                          |
+| Queries          | `pg` (node-postgres) with a pool           | Hand-written SQL, no ORM. Parameterized queries only. App Hosting is a long-running server. |
+| Migrations       | Plain `.sql` files + a small runner        | Numbered files in `db/migrations/`, applied in order, tracked in `schema_migrations`.       |
+| Neon config      | `neon.ts`, `@neon/config`, `@neon/env`     | Neon project settings in code; `@neon/env` checks the connection strings at startup.        |
+| Auth             | Firebase Auth                              | Google sign-in, admin access limited to one allowlisted account.                            |
+| File storage     | Cloud Storage for Firebase                 | Uploads go straight from the browser using signed URLs.                                     |
+| Image processing | sharp                                      | Resize to WebP and strip EXIF (GPS!) on upload.                                             |
+| Validation       | Zod                                        | One schema per form, shared by the client form and the Server Action.                       |
+| Testing          | Vitest (unit), Playwright (end-to-end)     |                                                                                             |
+| CI               | GitHub Actions                             | Lint, typecheck, test and build on every push.                                              |
+| Secrets          | Cloud Secret Manager via `apphosting.yaml` | `DATABASE_URL` and the like never live in the repo.                                         |
 
 ## Principles
 

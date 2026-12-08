@@ -1,0 +1,3 @@
+# Always use LF line endings, whatever the machine's Git settings (Windows defaults to CRLF).
+# Prettier expects LF, and the repo is edited from Windows, macOS and cloud sessions.
+* text=auto eol=lf

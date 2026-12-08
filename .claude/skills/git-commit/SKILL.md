@@ -16,7 +16,7 @@ Commit when the user asks, in any wording, or when the request clearly implies i
 ## 2. Never commit these
 
 - Secrets or credentials: `.env*` files, private keys, service-account JSON, tokens, passwords. If a file contains something that looks like a secret, stop and tell the user.
-  - Exception to note, not block: Firebase web config (`apiKey`, `authDomain`, `projectId`, ...) is public by design. Mention it in passing; do not refuse.
+    - Exception to note, not block: Firebase web config (`apiKey`, `authDomain`, `projectId`, ...) is public by design. Mention it in passing; do not refuse.
 - Build output and caches: `dist/`, `build/`, `node_modules/`, `.firebase/`, `.cache/`, coverage reports, `.DS_Store`.
 - Local-only config: `.claude/settings.local.json`, editor state.
 
