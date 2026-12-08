@@ -10,13 +10,15 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** `roadmap/web-app`
-- **Last done (2026-12-08):** Linked the Neon project, chose hand-written SQL over Drizzle, and
-  added `CLAUDE.md` plus the `git-commit` and `handoff` skills for working across devices.
-- **Next:** Merge this branch into `master` through a pull request, so every session starts
-  with these docs. Then clean up old branches (`v3`, `gh-pages`, the 2024 dependabot branch,
-  `claude/trusting-archimedes-wx7dhi`). After that, either Phase 1, or Phase 2's schema work on
-  a Neon dev branch (it doesn't need Phase 1 first).
+- **Branch:** none in progress. Start the next piece of work on a new branch off `master`.
+- **Last done (2026-12-08):** Linked the Neon project, chose hand-written SQL over Drizzle, added
+  `CLAUDE.md` plus the `git-commit` and `handoff` skills, merged it all to `master` (PR #2), and
+  deleted the old branches. `master` is the only branch.
+- **Next:** pick one:
+    - **Phase 1** (`infra/app-hosting`): move the site to App Hosting. Needs the Blaze plan first.
+    - **Phase 2 schema work** (`db/schema`): write `db/migrations/0001_init.sql` and the migration
+      runner, tried on a Neon dev branch. Doesn't need Phase 1, but needs the PC (database
+      access).
 - **Waiting on Josh:** the rest of Phase 0 (Blaze plan, branch protection, App Hosting region),
   and turning on "Automatically delete head branches" in the GitHub repo settings.
 
