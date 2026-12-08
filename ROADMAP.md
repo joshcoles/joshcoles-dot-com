@@ -1,0 +1,141 @@
+# Roadmap: from static site to web app
+
+Goal: turn joshcoles.com from a static export into a full-stack Next.js app with a Postgres
+database and a self-built admin panel. The admin lets copy, images and files (like the résumé
+PDF) be changed without a code deploy. It's also a deliberate learning project, so it should
+look well built to someone reading the code.
+
+## Stack
+
+| Layer              | Choice                                     | Notes                                                                                       |
+| ------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Framework          | Next.js 16 (App Router), no static export  | Server Components read data; Server Actions write it. No separate API server.               |
+| Hosting            | Firebase App Hosting                       | Same Firebase project (`portfolio-site-5672a`). Cloud Run underneath. Needs the Blaze plan. |
+| Database           | Postgres on Neon                           | Serverless, scales to zero. Database branches for dev and testing.                          |
+| ORM and migrations | Drizzle ORM + drizzle-kit                  | Schema in TypeScript, SQL migration files committed to the repo.                            |
+| Auth               | Firebase Auth                              | Google sign-in, admin access limited to one allowlisted account.                            |
+| File storage       | Cloud Storage for Firebase                 | Uploads go straight from the browser using signed URLs.                                     |
+| Image processing   | sharp                                      | Resize to WebP and strip EXIF (GPS!) on upload.                                             |
+| Validation         | Zod                                        | One schema per form, shared by the client form and the Server Action.                       |
+| Testing            | Vitest (unit), Playwright (end-to-end)     |                                                                                             |
+| CI                 | GitHub Actions                             | Lint, typecheck, test and build on every push.                                              |
+| Secrets            | Cloud Secret Manager via `apphosting.yaml` | `DATABASE_URL` and the like never live in the repo.                                         |
+
+## Principles
+
+- **The site never breaks between phases.** Each phase ends with the live site looking the same
+  (or better) and deployable.
+- **Components don't change shape.** UI components already read only from the types in
+  `src/content/types.ts`. The data source changes underneath them; the components stay the same.
+- **Public pages stay static-fast.** Pages are cached with `'use cache'` and `cacheTag`. Admin
+  saves call `updateTag`, so a change appears immediately without rebuilding the site.
+- **Check auth in every Server Action.** `proxy.ts` (Next 16's name for middleware) redirects
+  signed-out visitors away from `/admin`, but each action verifies the session itself too.
+  The Next docs warn that proxy alone isn't enough.
+- **Check the installed Next docs first.** Next 16 postdates most tutorials:
+  `node_modules/next/dist/docs/`.
+
+## Phase 0: Prep (Josh, about 30 minutes)
+
+Things only the account owner can do:
+
+- [ ] Upgrade the Firebase project to the Blaze (pay-as-you-go) plan and set a budget alert
+      (for example, $5) in Google Cloud Billing.
+- [ ] Create a Neon account and a project (pick an AWS region close to the App Hosting region,
+      e.g. `us-east`).
+- [ ] Turn on branch protection for `master` on GitHub (block force pushes and deletion).
+- [ ] Decide the App Hosting region (one close to most visitors; `us-central1` is the default).
+
+## Phase 1: Move to a server (no visible change)
+
+Goal: the current site runs on App Hosting instead of static Hosting.
+
+- [ ] Add GitHub Actions CI: `npm ci`, lint, typecheck, build.
+- [ ] Remove `output: 'export'`, re-enable `cacheComponents`, delete the `postbuild` export
+      workaround (`scripts/fix-export-segments.mjs`) if it's no longer needed.
+- [ ] Check every route still renders, including `/opengraph-image`, `sitemap.xml`, `robots.txt`
+      and the 404 page. Move the cache headers from `firebase.json` to `next.config.ts`.
+- [ ] Add `apphosting.yaml` (instance settings, env vars).
+- [ ] Create an App Hosting backend connected to the GitHub repo, deploying from `master`.
+- [ ] Test on the App Hosting URL, then move the custom domain from Hosting to App Hosting.
+      Keep the old Hosting site deployed until the new one is confirmed, so rollback is just
+      switching the domain back.
+- [ ] Update the README: how deploys work now (push to `master`).
+
+## Phase 2: Database (no visible change)
+
+Goal: every page reads its content from Postgres instead of `site.ts`.
+
+- [ ] Add Drizzle, the Neon driver and `drizzle-kit`. Store `DATABASE_URL` in `.env.local`
+      (git-ignored) and in Secret Manager for production.
+- [ ] Design the schema from `types.ts`:
+    - Tables for repeating content: `roles`, `role_highlights`, `activities`, `status_cards`,
+      `employers`, `links`, `media`. Each has a `sort_order` column for reordering.
+    - A `sections` table for one-off section copy (hero, contact, footer...), one row per
+      section, its fields validated by a Zod schema.
+    - `created_at` and `updated_at` columns everywhere.
+- [ ] Write the first migration and a seed script that loads the current `site.ts` into the
+      database.
+- [ ] Add a data layer (`src/db/queries.ts`) that returns the same `SiteContent` shape the
+      components use today. Pages switch from importing `site.ts` to calling it, cached with
+      `'use cache'` and tagged per section.
+- [ ] Neon branches: `main` for production, `dev` for local work. Later, a throwaway branch for
+      each CI run.
+- [ ] Keep `site.ts` only as seed data.
+
+## Phase 3: Auth and the admin shell
+
+Goal: Josh can sign in to `/admin`; nobody else can.
+
+- [ ] Firebase Auth with Google sign-in on the client. After sign-in, the server exchanges the
+      ID token for a Firebase session cookie (`firebase-admin`).
+- [ ] `ADMIN_EMAILS` allowlist checked on the server. Anyone else is signed out.
+- [ ] `proxy.ts` redirects signed-out visitors from `/admin/*` to `/admin/sign-in`.
+- [ ] A `requireAdmin()` helper that every admin Server Action and page calls first.
+- [ ] An admin layout: sidebar listing each section, a sign-out button, `noindex` metadata.
+
+## Phase 4: Editing content
+
+Goal: every piece of copy on the site can be changed from the admin.
+
+- [ ] One form per section, using Server Actions with Zod validation and field-level errors.
+- [ ] Lists (roles, activities, cards, links): add, edit, delete and drag to reorder.
+- [ ] Saving calls `updateTag` for that section, so the public page updates immediately.
+- [ ] Longer copy in Markdown, rendered safely on the public site.
+- [ ] A "view on site" link and an unsaved-changes warning.
+- [ ] Nice to have: draft and publish states, so changes can be reviewed before going live.
+
+## Phase 5: Uploads
+
+Goal: images and PDFs can be added and swapped without touching the repo.
+
+- [ ] Upload flow: the server creates a signed upload URL, the browser uploads the original to a
+      private `originals/` folder in Cloud Storage, then a Server Action processes it.
+- [ ] Image processing with sharp: strip all metadata (GPS), convert to WebP, create the sizes
+      the site uses (880, 1100, 800 px wide), save to a public `media/` folder and record it in
+      the `media` table (path, width, height, alt text, focal point).
+- [ ] PDFs (résumé): stored as-is with a stable public URL, so `person.resumePdf` can point to
+      the latest version.
+- [ ] Media library in the admin: browse, upload, replace, delete (blocked if still in use).
+- [ ] Image pickers in the section forms, with the crop focus (`position`) set by clicking on
+      the image.
+- [ ] Cloud Storage security rules: public read for `media/`, no direct writes from clients.
+- [ ] Move the existing `public/images/` photos into Cloud Storage through the new pipeline.
+
+## Phase 6: Polish
+
+- [ ] Playwright tests: public pages render, admin sign-in is blocked for non-admins, editing a
+      section updates the public page.
+- [ ] Vitest tests for the data layer and Zod schemas.
+- [ ] Error monitoring (Sentry) and structured logs (Cloud Logging).
+- [ ] Edit history: an `audit_log` table recording who changed what and when, with restore.
+- [ ] Database backups: confirm Neon's point-in-time restore window; add a scheduled export if
+      needed.
+- [ ] README "Architecture" section with a diagram, for anyone reviewing the code.
+
+## Open questions
+
+- Markdown or a WYSIWYG editor (TipTap) for longer copy? Starting with Markdown; revisit in
+  phase 4.
+- Is a staging environment worth it? Possibly a second App Hosting backend deploying from a
+  `staging` branch, with its own Neon branch.
