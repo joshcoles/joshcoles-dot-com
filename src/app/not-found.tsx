@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 	title: `Page not found · ${site.person.name}`,
 };
 
-/** Exported as out/404.html, which Firebase Hosting serves for any unknown path. */
+/** Shown for any unknown path. */
 export default function NotFound() {
 	const { notFound } = site;
 	const [primary, ...rest] = notFound.links;

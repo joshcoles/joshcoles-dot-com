@@ -1,26 +1,41 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { cacheLife } from 'next/cache';
 import { ImageResponse } from 'next/og';
 import { site } from '@/content/site';
 
 /**
  * The card shown when a link to the site is shared (LinkedIn, Slack, iMessage...). Rendered once
- * at build time to out/opengraph-image.png and used by every page.
+ * at build time and used by every page.
  */
-export const dynamic = 'force-static';
 export const alt = `${site.person.name}: ${site.meta.description}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 const fontDir = join(process.cwd(), 'node_modules/@fontsource/dm-sans/files');
 
-export default async function Image() {
+/**
+ * Cached so the card is prerendered at build time. Uncached file reads would make it render on
+ * every request, on a server that doesn't ship the fonts (a dev dependency) or assets/.
+ */
+async function loadAssets() {
+	'use cache';
+	cacheLife('max');
+
 	const [regular, bold, photo] = await Promise.all([
 		readFile(join(fontDir, 'dm-sans-latin-400-normal.woff')),
 		readFile(join(fontDir, 'dm-sans-latin-700-normal.woff')),
 		readFile(join(process.cwd(), 'assets/og-photo.jpg')),
 	]);
-	const photoSrc = `data:image/jpeg;base64,${photo.toString('base64')}`;
+	return {
+		regular: new Uint8Array(regular).buffer,
+		bold: new Uint8Array(bold).buffer,
+		photoSrc: `data:image/jpeg;base64,${photo.toString('base64')}`,
+	};
+}
+
+export default async function Image() {
+	const { regular, bold, photoSrc } = await loadAssets();
 
 	return new ImageResponse(
 		<div

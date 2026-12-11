@@ -10,15 +10,13 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** none in progress. Start the next piece of work on a new branch off `main`.
-- **Last done (2026-12-11):** Finished Phase 0: branch protection on `main` and the App Hosting
-  region (`us-east4`). Tried creating the App Hosting backend in the console, but the wizard
-  hung on the GitHub import step and was abandoned. No backend exists yet.
-- **Next:** pick one:
-    - **Phase 1** (`infra/app-hosting`): move the site to App Hosting. Nothing blocks it.
-    - **Phase 2 schema work** (`db/schema`): write `db/migrations/0001_init.sql` and the migration
-      runner, tried on a Neon dev branch. Doesn't need Phase 1, but needs the PC (database
-      access).
+- **Branch:** `infra/app-hosting` (Phase 1), pushed, not merged.
+- **Last done (2026-12-11):** Finished Phase 0. On `infra/app-hosting`: removed the static
+  export, turned on Cache Components, added CI and `apphosting.yaml`, and updated the README.
+  `next build` prerenders every route, and all of them were checked with `next start`.
+- **Next:** Josh creates the App Hosting backend (settings in Phase 1 below), then rolls out
+  `infra/app-hosting` by hand to test it on the `hosted.app` URL. If it works: merge the PR,
+  turn on automatic rollouts, add "Require status checks" to the `main` rule, move the domain.
 - **Waiting on Josh:** turning on "Automatically delete head branches" in the GitHub repo
   settings.
 
@@ -78,21 +76,26 @@ Things only the account owner can do:
 
 Goal: the current site runs on App Hosting instead of static Hosting.
 
-- [ ] Add GitHub Actions CI: `npm ci`, lint, typecheck, build.
-- [ ] Remove `output: 'export'`, re-enable `cacheComponents`, delete the `postbuild` export
-      workaround (`scripts/fix-export-segments.mjs`) if it's no longer needed.
-- [ ] Check every route still renders, including `/opengraph-image`, `sitemap.xml`, `robots.txt`
-      and the 404 page. Move the cache headers from `firebase.json` to `next.config.ts`.
-- [ ] Add `apphosting.yaml` (instance settings, env vars).
+- [x] Add GitHub Actions CI: `npm ci`, format check, lint, typecheck, build.
+- [x] Remove `output: 'export'`, re-enable `cacheComponents`, delete the `postbuild` export
+      workaround (`scripts/fix-export-segments.mjs`). The sitemap, footer year and share card
+      read the time or files, so each is cached with `'use cache'` to stay prerendered.
+- [x] Check every route still renders, including `/opengraph-image`, `sitemap.xml`, `robots.txt`
+      and the 404 page. Move the cache headers from `firebase.json` to `next.config.ts`. Next
+      sets the `/_next/static/` cache and the share card's content type itself.
+- [x] Add `apphosting.yaml` (instance settings, env vars). Scale to zero, at most two
+      instances.
 - [ ] Create an App Hosting backend connected to the GitHub repo, deploying from `main`.
       Region `us-east4`, root `/`, backend name `joshcoles-com`, the existing "Joshcoles.com v2"
-      web app, automatic rollouts off until the static export is gone. The console wizard hung
+      web app, automatic rollouts off until this branch is merged. The console wizard hung
       on the GitHub import step once; if it does again, turn off pop-up and ad blockers, or run
       `firebase apphosting:backends:create --project portfolio-site-5672a` instead.
-- [ ] Test on the App Hosting URL, then move the custom domain from Hosting to App Hosting.
-      Keep the old Hosting site deployed until the new one is confirmed, so rollback is just
-      switching the domain back.
-- [ ] Update the README: how deploys work now (push to `main`).
+- [ ] Test on the App Hosting URL (a manual rollout of `infra/app-hosting` before merging),
+      then move the custom domain from Hosting to App Hosting. Keep the old Hosting site
+      deployed until the new one is confirmed, so rollback is just switching the domain back.
+- [ ] Once the domain has moved and settled: delete `firebase.json` and the static Hosting
+      site, and turn on "Require status checks" (the CI job) in the `main` branch rule.
+- [x] Update the README: how deploys work now (push to `main`).
 
 ## Phase 2: Database (no visible change)
 

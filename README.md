@@ -1,13 +1,15 @@
 # joshcoles.com
 
-Josh Coles's personal site: a static Next.js site hosted on Firebase. It has two pages (home and
-`/work`), a custom 404, and nothing else that runs on a server.
+Josh Coles's personal site: a Next.js app on Firebase App Hosting. It has two pages (home and
+`/work`) and a custom 404. Every page is still prerendered at build time; the server is there so
+a database and an admin panel can follow (see [`ROADMAP.md`](ROADMAP.md)).
 
 If you're coming back to this after a while, read [Coming back to it](#coming-back-to-it) first.
 
 ## Quick start
 
-Needs Node 22+ and npm. Deploying also needs the Firebase CLI (`npm i -g firebase-tools`).
+Needs Node 22 and npm. The Firebase CLI (`npm i -g firebase-tools`) is only needed for managing
+App Hosting from the terminal; deploys happen on push.
 
 ```sh
 npm install
@@ -17,28 +19,34 @@ npm run dev          # http://localhost:3000, with hot reload
 To see exactly what will be deployed:
 
 ```sh
-npm run build        # writes the static site to out/
-npx serve out        # serves out/ like Firebase would
+npm run build        # production build in .next/
+npm start            # serves it at http://localhost:3000, as App Hosting would
 ```
 
 ## Scripts
 
-| Script              | What it does                                                           |
-| ------------------- | ---------------------------------------------------------------------- |
-| `npm run dev`       | Dev server with hot reload.                                            |
-| `npm run build`     | Static export to `out/`, then runs `postbuild` (see Known quirks).     |
-| `npm run lint`      | ESLint.                                                                |
-| `npm run typecheck` | TypeScript, no output.                                                 |
-| `npm run format`    | Prettier over the repo (tabs, single quotes, sorted Tailwind classes). |
+| Script                 | What it does                                                             |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`          | Dev server with hot reload.                                              |
+| `npm run build`        | Production build. Its route table shows which pages are prerendered (○). |
+| `npm start`            | Serves the last build.                                                   |
+| `npm run lint`         | ESLint.                                                                  |
+| `npm run typecheck`    | TypeScript, no output.                                                   |
+| `npm run format`       | Prettier over the repo (tabs, single quotes, sorted Tailwind classes).   |
+| `npm run format:check` | Prettier without writing, as CI runs it.                                 |
 
-Run `npm run typecheck && npm run lint && npm run build` before deploying.
+CI (`.github/workflows/ci.yml`) runs the format check, lint, typecheck and build on every push
+and pull request.
 
 ## Stack
 
-- **Next.js 16** (App Router) with `output: 'export'`: every page is pre-rendered to plain HTML at
-  build time. No server, no API routes, no request-time data.
+- **Next.js 16** (App Router) with Cache Components (`cacheComponents`): pages are prerendered at
+  build time and served by a Next.js server. Anything that reads the current time (the sitemap,
+  the footer's year, the share card's files) is wrapped in `'use cache'` so it doesn't force a
+  page to render on every request.
 - **React 19**, **TypeScript**, **Tailwind CSS 4** (configured in CSS, not a config file).
-- **Firebase Hosting** (project `portfolio-site-5672a`) serves `out/`.
+- **Firebase App Hosting** (project `portfolio-site-5672a`, region `us-east4`) builds and runs
+  the site from `main`. Instance settings are in `apphosting.yaml`.
 - **DM Sans** from `next/font/google`.
 
 This Next version postdates most tutorials and AI training data. The docs that match the
@@ -56,10 +64,10 @@ src/
     layout.tsx       header, footer, fonts, page metadata, analytics
     page.tsx         home page: stacks the sections below
     work/page.tsx    /work
-    not-found.tsx    404 page (exported as out/404.html)
+    not-found.tsx    404 page
     sitemap.ts       /sitemap.xml (list of routes is in here)
     robots.ts        /robots.txt
-    opengraph-image.tsx  the share card for LinkedIn, Slack etc. (built to out/opengraph-image)
+    opengraph-image.tsx  the share card for LinkedIn, Slack etc. (/opengraph-image)
     icon.svg, favicon.ico, apple-icon.png  browser and home-screen icons
     globals.css      Tailwind import and the colour tokens (@theme)
   components/
@@ -69,9 +77,9 @@ src/
 public/
   images/          optimized photos used on the site (served as-is)
   service-worker.js  kill switch for the old site's service worker (see Known quirks)
-assets/            files used only at build time (the share card photo)
+assets/            files read on the server, not served directly (the share card photo)
 photos-raw/        original photos, full size. Git-ignored; keep your own backup.
-scripts/           build helpers
+.github/workflows/ CI
 ```
 
 ## Common changes
@@ -115,7 +123,8 @@ Create `src/app/<name>/page.tsx` with a `metadata` export, then add the route to
 ### Change the share card
 
 Edit `src/app/opengraph-image.tsx` (JSX with inline styles, rendered to a PNG at build time). The
-photo is `assets/og-photo.jpg`, 460×630. To preview it, build and open `out/opengraph-image`.
+photo is `assets/og-photo.jpg`, 460×630. To preview it, run `npm run dev` and open
+`/opengraph-image`.
 LinkedIn caches cards: after deploying, re-scrape with the
 [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/).
 
@@ -127,31 +136,18 @@ Colour tokens are in the `@theme` block of `src/app/globals.css` (`canvas`, `sur
 
 ## Deploying
 
-Log in once with `firebase login` (as the Google account that owns `portfolio-site-5672a`).
+**Live:** merge to `main`. App Hosting builds and deploys it (watch progress in the Firebase
+console under App Hosting). Roll back from the same page by choosing an earlier rollout.
 
-**Preview** (a private, unguessable URL; doesn't touch joshcoles.com):
+**Instance settings** are in `apphosting.yaml`: scale to zero, at most two instances.
 
-```sh
-npm run build
-firebase hosting:channel:deploy v3-preview --expires 30d
-```
+**Headers:** Next sets a year-long cache on `/_next/static/` (file names change on every build).
+`next.config.ts` adds a week-long cache for `/images/`.
 
-Re-running with the same channel name updates the same URL. List channels with
-`firebase hosting:channel:list`.
-
-**Live:**
-
-```sh
-npm run build
-firebase deploy --only hosting
-```
-
-Roll back from the Firebase console (Hosting → release history) if something goes wrong.
-
-Hosting config is in `firebase.json`: clean URLs (`/work`, not `/work.html`), no trailing
-slashes, a header that serves the extensionless share card as a PNG, and cache headers: a year
-for `/_next/static/` (file names change on every build) and a week for `/images/`. Firebase serves
-`out/404.html` for unknown paths automatically.
+**Old static Hosting.** Until the domain moves to App Hosting (Phase 1 in `ROADMAP.md`),
+joshcoles.com is still served by the last static deploy to Firebase Hosting, configured by
+`firebase.json`. That deploy is kept as the rollback; it can no longer be rebuilt from `main`,
+since the build no longer writes `out/`.
 
 ## Analytics
 
@@ -162,14 +158,8 @@ pollute the numbers. Reports are in the Firebase console (Analytics) or at
 
 ## Known quirks
 
-- **Windows export bug (`scripts/fix-export-segments.mjs`).** On Windows, Next 16.5 writes the
-  /work prefetch file into a folder instead of a dotted filename, which caused a 404 in the
-  browser console. `postbuild` renames the files after every build. Once Next fixes it, the
-  script finds nothing to do and can be deleted (check that no `__next.*` folders appear in
-  `out/` after a Windows build).
-- **Static export limits.** `cacheComponents` and `partialPrefetching` are switched off in
-  `next.config.ts` because export doesn't support them yet. Images aren't optimized at request
-  time (`images.unoptimized`), which is why photos are resized by hand.
+- **Images aren't optimized at request time** (`images.unoptimized`), which is why photos are
+  resized by hand. The upload pipeline in Phase 5 of the roadmap replaces this.
 - **Old service worker.** The previous site (Create React App) registered a service worker that
   could keep serving the old site to returning visitors. `public/service-worker.js` replaces it
   with one that clears caches and removes itself, and `ServiceWorkerCleanup.tsx` unregisters any
@@ -181,11 +171,11 @@ pollute the numbers. Reports are in the Firebase console (Analytics) or at
 
 1. `git pull` and `npm install`.
 2. Check whether Next has a new major version (`npm outdated`). If you upgrade, read the upgrade
-   guide in `node_modules/next/dist/docs/` and rebuild. The static-export settings in
-   `next.config.ts` and the Windows quirk above are the things most likely to change.
+   guide in `node_modules/next/dist/docs/` and rebuild. The Cache Components settings in
+   `next.config.ts` are the things most likely to change.
 3. `npm run dev` and look at the site. The "Right now" section in `site.ts` is the part most
    likely to be stale; update it and its "Updated" date.
-4. Deploy to a preview channel, check it on your phone, then deploy live.
+4. Push a branch, open a pull request, let CI pass, then merge to deploy.
 
 ## History and plans
 
