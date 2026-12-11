@@ -11,16 +11,16 @@ _The handoff between sessions and devices. The `handoff` skill rewrites it at th
 session._
 
 - **Branch:** none in progress. Start the next piece of work on a new branch off `main`.
-- **Last done (2026-12-08):** Linked the Neon project, chose hand-written SQL over Drizzle, added
-  `CLAUDE.md` plus the `git-commit` and `handoff` skills, merged it all (PR #2), deleted
-  the old branches, and renamed `master` to `main`. `main` is the only branch.
+- **Last done (2026-12-11):** Finished Phase 0: branch protection on `main` and the App Hosting
+  region (`us-east4`). Tried creating the App Hosting backend in the console, but the wizard
+  hung on the GitHub import step and was abandoned. No backend exists yet.
 - **Next:** pick one:
-    - **Phase 1** (`infra/app-hosting`): move the site to App Hosting. Needs the Blaze plan first.
+    - **Phase 1** (`infra/app-hosting`): move the site to App Hosting. Nothing blocks it.
     - **Phase 2 schema work** (`db/schema`): write `db/migrations/0001_init.sql` and the migration
       runner, tried on a Neon dev branch. Doesn't need Phase 1, but needs the PC (database
       access).
-- **Waiting on Josh:** the rest of Phase 0 (branch protection, App Hosting region),
-  and turning on "Automatically delete head branches" in the GitHub repo settings.
+- **Waiting on Josh:** turning on "Automatically delete head branches" in the GitHub repo
+  settings.
 
 ## Stack
 
@@ -67,10 +67,12 @@ Things only the account owner can do:
 - [x] Create a Neon account and a project. Done 2026-12-08: project "portfolio-site"
       (`purple-meadow-73313520`), AWS US East (Ohio) `aws-us-east-2`, Postgres 18. Linked with
       `neon init` (connection strings in `.env.local`, `.neon` git-ignored).
-- [ ] Turn on branch protection for `main` on GitHub (block force pushes and deletion).
-- [ ] Decide the App Hosting region. The database is in Ohio (`aws-us-east-2`), so pick the
-      closest region App Hosting offers: `us-east4` (Northern Virginia) if available, otherwise
-      `us-central1` (Iowa). Pages are cached, so this mostly affects admin saves and cache misses.
+- [x] Turn on branch protection for `main` on GitHub (block force pushes and deletion).
+      Done 2026-12-11: a rule on `main` with no boxes ticked, which blocks force pushes and
+      deletion. Add "Require status checks" once CI exists in Phase 1.
+- [x] Decide the App Hosting region. Done 2026-12-11: `us-east4` (Northern Virginia), the
+      closest to the database in Ohio (`aws-us-east-2`). Pages are cached, so this mostly
+      affects admin saves and cache misses.
 
 ## Phase 1: Move to a server (no visible change)
 
@@ -83,6 +85,10 @@ Goal: the current site runs on App Hosting instead of static Hosting.
       and the 404 page. Move the cache headers from `firebase.json` to `next.config.ts`.
 - [ ] Add `apphosting.yaml` (instance settings, env vars).
 - [ ] Create an App Hosting backend connected to the GitHub repo, deploying from `main`.
+      Region `us-east4`, root `/`, backend name `joshcoles-com`, the existing "Joshcoles.com v2"
+      web app, automatic rollouts off until the static export is gone. The console wizard hung
+      on the GitHub import step once; if it does again, turn off pop-up and ad blockers, or run
+      `firebase apphosting:backends:create --project portfolio-site-5672a` instead.
 - [ ] Test on the App Hosting URL, then move the custom domain from Hosting to App Hosting.
       Keep the old Hosting site deployed until the new one is confirmed, so rollback is just
       switching the domain back.
