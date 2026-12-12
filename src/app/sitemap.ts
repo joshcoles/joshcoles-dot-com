@@ -1,12 +1,16 @@
 import type { MetadataRoute } from 'next';
+import { cacheLife } from 'next/cache';
 import { site } from '@/content/site';
-
-export const dynamic = 'force-static';
 
 /** Every public page. Add new routes here so search engines find them. */
 const routes = ['/', '/work'];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+	// Cached so the sitemap is prerendered at build time instead of generated on every request
+	// (it reads the current time). lastModified is the time the cache entry was made.
+	'use cache';
+	cacheLife('max');
+
 	const lastModified = new Date();
 	return routes.map(route => ({
 		url: new URL(route, site.meta.url).toString(),

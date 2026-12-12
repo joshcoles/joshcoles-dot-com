@@ -1,15 +1,33 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-	// Static HTML export, served by Firebase Hosting from out/.
-	// Cache Components and Partial Prefetching are not supported with static export yet;
-	// turn them back on when the site moves to a server (e.g. Firebase App Hosting).
-	output: 'export',
-	cacheComponents: false,
-	partialPrefetching: false,
+	// Served by a Next.js server on Firebase App Hosting. Pages are still prerendered at build
+	// time wherever possible; Cache Components decides what can be.
+	cacheComponents: true,
+	partialPrefetching: true,
 	images: {
-		// The default image optimizer needs a server.
+		// Photos are resized and converted to WebP by hand before they go in public/images, so
+		// there's nothing for the image optimizer to do yet. Revisit with the upload pipeline
+		// (ROADMAP.md, Phase 5).
 		unoptimized: true,
+	},
+	// The share card is regenerated on the server when its cache expires, so the font and photo
+	// it reads from disk have to be deployed with it.
+	outputFileTracingIncludes: {
+		'/opengraph-image': [
+			'./assets/og-photo.jpg',
+			'./node_modules/@fontsource/dm-sans/files/dm-sans-latin-{400,700}-normal.woff',
+		],
+	},
+	async headers() {
+		return [
+			{
+				// Photos keep their file names across deploys, so cache for a week rather than
+				// forever. Next sets a year-long cache on /_next/static/ by itself.
+				source: '/images/:path*',
+				headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
+			},
+		];
 	},
 	turbopack: {
 		rules: {

@@ -1,0 +1,20 @@
+# Settings for the Firebase App Hosting backend that serves the site from `main`.
+# Reference: https://firebase.google.com/docs/app-hosting/configure
+
+runConfig:
+    # Scale to zero when nobody is visiting. Pages are prerendered, so a cold start only slows the
+    # first request after a quiet spell.
+    minInstances: 0
+    # A cap on cost: a small personal site never needs more than this.
+    maxInstances: 2
+    concurrency: 80
+    cpu: 1
+    memoryMiB: 512
+
+# Environment variables and secrets (DATABASE_URL in Phase 2) go here. Secrets are stored in
+# Cloud Secret Manager and referenced by name, never written in this file.
+# env:
+#   - variable: DATABASE_URL
+#     secret: database-url
+#     availability:
+#       - RUNTIME
