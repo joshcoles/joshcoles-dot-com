@@ -13,10 +13,10 @@ At the end of a session, or when Josh is switching devices, run the `handoff` sk
 
 ## Where Josh works
 
-| Setting                                              | Can do                                                                                                                 | Can't do                                                           |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Windows PC, VS Code (PowerShell and Git Bash)        | Everything: run the site, deploy with the Firebase CLI, reach the database (`.env.local`), Neon CLI and Neon MCP tools |                                                                    |
-| Claude Code on the web, from an old MacBook or phone | Read and edit code, run `npm` scripts (lint, typecheck, build) in the cloud sandbox, push branches                     | Reach the database, deploy, use anything that only lives on the PC |
+| Setting                                              | Can do                                                                                                                                                      | Can't do                                                           |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Windows PC, VS Code (PowerShell and Git Bash)        | Everything: run the site, the Firebase CLI, the GitHub CLI (`gh`, signed in as `joshcoles`), reach the database (`.env.local`), Neon CLI and Neon MCP tools |                                                                    |
+| Claude Code on the web, from an old MacBook or phone | Read and edit code, run `npm` scripts (lint, typecheck, build) in the cloud sandbox, push branches                                                          | Reach the database, deploy, use anything that only lives on the PC |
 
 Anything a future session needs must be committed and pushed: local memory and chat history on
 one device are invisible on the others.
@@ -38,6 +38,14 @@ one device are invisible on the others.
   on the Blaze plan. An unrelated project called "Joshcoles-dot-com"
   (`project--3958760679028477201`) used to cause mix-ups; Josh deleted it on 2026-12-08. If it
   shows up anywhere, don't use it.
+- **App Hosting:** backend `joshcoles-com` in `us-east4`, deploying `main` on every push
+  (https://joshcoles-com--portfolio-site-5672a.us-east4.hosted.app/). Settings are in
+  `apphosting.yaml`. The Firebase CLI has no `apphosting:rollouts:list`; rollouts are listed in
+  the console. Until the domain moves, joshcoles.com is still the old static Hosting deploy.
+- **GitHub CLI on the PC:** if `gh` isn't found, the terminal predates its install; use
+  `"/c/Program Files/GitHub CLI/gh.exe"` or restart VS Code.
+- **Typecheck needs generated types:** `npm run typecheck` runs `next typegen` first, because
+  types like `LayoutProps` only exist after it (or a build).
 - **Database:** Postgres on Neon, project "portfolio-site" (`purple-meadow-73313520`) in AWS US East (Ohio), whose main branch is called
   `production`. The repo is linked through `.neon` (git-ignored). Connection strings live in
   `.env.local` on the PC only. Never print, paste or commit them. Web sessions have no database

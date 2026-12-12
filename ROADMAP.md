@@ -11,14 +11,19 @@ _The handoff between sessions and devices. The `handoff` skill rewrites it at th
 session._
 
 - **Branch:** none in progress. `main` is the only branch.
-- **Last done (2026-12-12):** Merged PR #3 (`infra/app-hosting`): the site now builds as a
-  Next.js server. Created the App Hosting backend `joshcoles-com`, tested the branch on
-  https://joshcoles-com--portfolio-site-5672a.us-east4.hosted.app/ (all routes, and Josh's
-  phone). Installed and signed in to the GitHub CLI on the PC.
-- **Next:** Josh sets the backend's live branch to `main` and turns on automatic rollouts,
-  then moves joshcoles.com to App Hosting. After that, the Phase 1 cleanup, then Phase 2.
-- **Waiting on Josh:** turning on "Automatically delete head branches" in the GitHub repo
-  settings.
+- **Last done (2026-12-12):**
+    - Merged PR #3: the site builds as a Next.js server, with CI on every push and PR.
+    - App Hosting backend `joshcoles-com` (`us-east4`) deploys `main` automatically, at
+      https://joshcoles-com--portfolio-site-5672a.us-east4.hosted.app/. Checked every route there.
+    - GitHub CLI installed and signed in on the PC.
+- **Next:** move joshcoles.com to App Hosting (needs the PC and Josh at the console). In the
+  Firebase console: App Hosting → `joshcoles-com` → Settings → Domains → Add custom domain
+  (`joshcoles.com`, then `www` if used). Compare the DNS records it asks for with the current
+  ones before changing anything at the registrar. Done = joshcoles.com serves the App Hosting
+  build (`curl -sI https://joshcoles.com` shows Next's `cache-control: s-maxage=…`). Then the
+  Phase 1 cleanup items, then Phase 2.
+- **Waiting on Josh:** the domain move above, and turning on "Automatically delete head
+  branches" in the GitHub repo settings.
 
 ## Stack
 
@@ -90,11 +95,17 @@ Goal: the current site runs on App Hosting instead of static Hosting.
       was `infra/app-hosting` for testing.
 - [x] Test on the App Hosting URL. Done 2026-12-12: every route checked, and on a phone. A few
       503s while the first instance started, then none.
-- [ ] Set the backend's live branch to `main` and turn on automatic rollouts.
+- [x] Set the backend's live branch to `main` and turn on automatic rollouts. Done 2026-12-12;
+      no required or ignored paths, so every push to `main` deploys.
 - [ ] Move the custom domain from Hosting to App Hosting. Keep the old Hosting site deployed
       until the new one is confirmed, so rollback is just switching the domain back.
 - [ ] Once the domain has moved and settled: delete `firebase.json` and the static Hosting
       site, and turn on "Require status checks" (the CI job) in the `main` branch rule.
+- [ ] Match Node versions: App Hosting runs Node 24 (`nodejs24`), while `engines.node` in
+      `package.json` (also used by CI) says `22.x`. Pick one and set both.
+- [ ] Watch cold starts after the domain moves. The first rollout gave a few 503s while its
+      instance started. If visitors see slow or failed first loads, set `minInstances: 1` in
+      `apphosting.yaml` (a monthly cost).
 - [x] Update the README: how deploys work now (push to `main`).
 
 ## Phase 2: Database (no visible change)
@@ -179,6 +190,20 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 ## Decisions
 
 Newest first. Record the reason, so later sessions don't reopen settled questions.
+
+- **2026-12-12: Merge PRs with a merge commit.** Matches PR #2 and keeps each commit's message.
+  `gh pr merge <n> --merge --delete-branch`.
+- **2026-12-12: Photos stay unoptimized (`images.unoptimized`) on App Hosting.** They're already
+  resized by hand; the Phase 5 upload pipeline makes the sizes. Avoids paying for on-demand
+  resizing now.
+- **2026-12-12: App Hosting scales to zero, at most two instances** (`apphosting.yaml`). Pages are
+  prerendered, so a cold start only slows the first request after a quiet spell; the cap limits
+  cost.
+- **2026-12-11: App Hosting region `us-east4`** (Northern Virginia), the closest to the Neon
+  database in `aws-us-east-2` (Ohio).
+- **2026-12-11: `main` branch rule blocks force pushes and deletion only.** No required PRs,
+  because small fixes may go straight to `main` (`CLAUDE.md`). Add required status checks
+  once the domain has moved.
 
 - **2026-12-08: Default branch renamed from `master` to `main`.** It's the current convention,
   and nothing depended on the old name yet (no CI, branch protection or App Hosting). An older

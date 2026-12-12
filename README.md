@@ -136,8 +136,10 @@ Colour tokens are in the `@theme` block of `src/app/globals.css` (`canvas`, `sur
 
 ## Deploying
 
-**Live:** merge to `main`. App Hosting builds and deploys it (watch progress in the Firebase
-console under App Hosting). Roll back from the same page by choosing an earlier rollout.
+**Live:** merge to `main`. The App Hosting backend `joshcoles-com` (region `us-east4`) builds
+and deploys it; watch progress in the Firebase console under App Hosting. Roll back from the
+same page by choosing an earlier rollout. Its own address is
+https://joshcoles-com--portfolio-site-5672a.us-east4.hosted.app/.
 
 **Instance settings** are in `apphosting.yaml`: scale to zero, at most two instances.
 
