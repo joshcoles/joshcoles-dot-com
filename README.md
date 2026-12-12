@@ -31,7 +31,7 @@ npm start            # serves it at http://localhost:3000, as App Hosting would
 | `npm run build`        | Production build. Its route table shows which pages are prerendered (○). |
 | `npm start`            | Serves the last build.                                                   |
 | `npm run lint`         | ESLint.                                                                  |
-| `npm run typecheck`    | TypeScript, no output.                                                   |
+| `npm run typecheck`    | Generates route types (`next typegen`), then runs TypeScript, no output. |
 | `npm run format`       | Prettier over the repo (tabs, single quotes, sorted Tailwind classes).   |
 | `npm run format:check` | Prettier without writing, as CI runs it.                                 |
 
