@@ -10,13 +10,13 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** `infra/app-hosting` (Phase 1), pushed, not merged.
-- **Last done (2026-12-11):** Finished Phase 0. On `infra/app-hosting`: removed the static
-  export, turned on Cache Components, added CI and `apphosting.yaml`, and updated the README.
-  `next build` prerenders every route, and all of them were checked with `next start`.
-- **Next:** Josh creates the App Hosting backend (settings in Phase 1 below), then rolls out
-  `infra/app-hosting` by hand to test it on the `hosted.app` URL. If it works: merge the PR,
-  turn on automatic rollouts, add "Require status checks" to the `main` rule, move the domain.
+- **Branch:** none in progress. `main` is the only branch.
+- **Last done (2026-12-12):** Merged PR #3 (`infra/app-hosting`): the site now builds as a
+  Next.js server. Created the App Hosting backend `joshcoles-com`, tested the branch on
+  https://joshcoles-com--portfolio-site-5672a.us-east4.hosted.app/ (all routes, and Josh's
+  phone). Installed and signed in to the GitHub CLI on the PC.
+- **Next:** Josh sets the backend's live branch to `main` and turns on automatic rollouts,
+  then moves joshcoles.com to App Hosting. After that, the Phase 1 cleanup, then Phase 2.
 - **Waiting on Josh:** turning on "Automatically delete head branches" in the GitHub repo
   settings.
 
@@ -85,14 +85,14 @@ Goal: the current site runs on App Hosting instead of static Hosting.
       sets the `/_next/static/` cache and the share card's content type itself.
 - [x] Add `apphosting.yaml` (instance settings, env vars). Scale to zero, at most two
       instances.
-- [ ] Create an App Hosting backend connected to the GitHub repo, deploying from `main`.
-      Region `us-east4`, root `/`, backend name `joshcoles-com`, the existing "Joshcoles.com v2"
-      web app, automatic rollouts off until this branch is merged. The console wizard hung
-      on the GitHub import step once; if it does again, turn off pop-up and ad blockers, or run
-      `firebase apphosting:backends:create --project portfolio-site-5672a` instead.
-- [ ] Test on the App Hosting URL (a manual rollout of `infra/app-hosting` before merging),
-      then move the custom domain from Hosting to App Hosting. Keep the old Hosting site
-      deployed until the new one is confirmed, so rollback is just switching the domain back.
+- [x] Create an App Hosting backend connected to the GitHub repo. Done 2026-12-12:
+      `joshcoles-com` in `us-east4`, root `/`, the "Joshcoles.com v2" web app. Its live branch
+      was `infra/app-hosting` for testing.
+- [x] Test on the App Hosting URL. Done 2026-12-12: every route checked, and on a phone. A few
+      503s while the first instance started, then none.
+- [ ] Set the backend's live branch to `main` and turn on automatic rollouts.
+- [ ] Move the custom domain from Hosting to App Hosting. Keep the old Hosting site deployed
+      until the new one is confirmed, so rollback is just switching the domain back.
 - [ ] Once the domain has moved and settled: delete `firebase.json` and the static Hosting
       site, and turn on "Require status checks" (the CI job) in the `main` branch rule.
 - [x] Update the README: how deploys work now (push to `main`).
