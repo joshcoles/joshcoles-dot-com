@@ -98,8 +98,8 @@ Goal: the current site runs on App Hosting instead of static Hosting.
 - [x] Disable the old static Hosting site and remove its custom domains. Done 2026-12-27. It's the
       project's default site, which Firebase doesn't allow deleting, so it stays listed.
 - [ ] Turn on "Require status checks" (the CI job) in the `main` branch rule.
-- [ ] Match Node versions: App Hosting runs Node 24 (`nodejs24`), while `engines.node` in
-      `package.json` (also used by CI) says `22.x`. Pick one and set both.
+- [x] Match Node versions. Done 2026-12-27: `engines.node` is `24.x`, matching App Hosting
+      (`nodejs24`). CI reads it from `package.json`.
 - [ ] Watch cold starts after the domain moves. The first rollout gave a few 503s while its
       instance started. If visitors see slow or failed first loads, set `minInstances: 1` in
       `apphosting.yaml` (a monthly cost).
