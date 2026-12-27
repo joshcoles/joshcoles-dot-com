@@ -14,12 +14,11 @@ session._
 - **Last done (2026-12-27):**
     - Confirmed joshcoles.com and `www` have moved to App Hosting, and checked the site on phone
       and desktop.
-    - Removed `firebase.json`, which only configured static Hosting.
-- **Next:** disable the old Hosting site from the PC
-  (`firebase hosting:disable --project portfolio-site-5672a --site portfolio-site-5672a`), then
-  the remaining Phase 1 items, then Phase 2.
-- **Waiting on Josh:** the command above, "Require status checks" in the `main` branch rule, and
-  "Automatically delete head branches" in the GitHub repo settings.
+    - Removed `firebase.json`, disabled the old static Hosting site and removed its custom domains.
+- **Next:** the remaining Phase 1 items (status checks, Node version, cold starts), then Phase 2,
+  starting with the schema and first migration.
+- **Waiting on Josh:** "Require status checks" in the `main` branch rule, and "Automatically delete
+  head branches" in the GitHub repo settings.
 
 ## Stack
 
@@ -96,8 +95,8 @@ Goal: the current site runs on App Hosting instead of static Hosting.
 - [x] Move the custom domain from Hosting to App Hosting. Confirmed 2026-12-27, for both
       `joshcoles.com` and `www`.
 - [x] Delete `firebase.json`, which only configured static Hosting.
-- [ ] Disable the old static Hosting site. It's the project's default site, which Firebase doesn't
-      allow deleting, so `firebase hosting:disable` is as far as it goes.
+- [x] Disable the old static Hosting site and remove its custom domains. Done 2026-12-27. It's the
+      project's default site, which Firebase doesn't allow deleting, so it stays listed.
 - [ ] Turn on "Require status checks" (the CI job) in the `main` branch rule.
 - [ ] Match Node versions: App Hosting runs Node 24 (`nodejs24`), while `engines.node` in
       `package.json` (also used by CI) says `22.x`. Pick one and set both.
