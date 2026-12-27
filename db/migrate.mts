@@ -1,7 +1,7 @@
 /**
  * Applies the numbered .sql files in db/migrations/ that this database hasn't had yet, in order.
  *
- *   npm run db:migrate                   apply what's pending
+ *   npm run db:migrate              apply what's pending
  *   npm run db:status               list what's applied and pending, change nothing
  *   npm run db:migrate:production   needed to apply to the production branch
  *
