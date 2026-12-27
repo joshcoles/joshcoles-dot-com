@@ -41,7 +41,8 @@ one device are invisible on the others.
 - **App Hosting:** backend `joshcoles-com` in `us-east4`, deploying `main` on every push
   (https://joshcoles-com--portfolio-site-5672a.us-east4.hosted.app/). Settings are in
   `apphosting.yaml`. The Firebase CLI has no `apphosting:rollouts:list`; rollouts are listed in
-  the console. Until the domain moves, joshcoles.com is still the old static Hosting deploy.
+  the console. joshcoles.com and `www` point here. The old static Hosting site is retired: never
+  run `firebase deploy --only hosting`.
 - **GitHub CLI on the PC:** if `gh` isn't found, the terminal predates its install; use
   `"/c/Program Files/GitHub CLI/gh.exe"` or restart VS Code.
 - **Typecheck needs generated types:** `npm run typecheck` runs `next typegen` first, because

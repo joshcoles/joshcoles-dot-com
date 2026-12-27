@@ -11,19 +11,14 @@ _The handoff between sessions and devices. The `handoff` skill rewrites it at th
 session._
 
 - **Branch:** none in progress. `main` is the only branch.
-- **Last done (2026-12-12):**
-    - Merged PR #3: the site builds as a Next.js server, with CI on every push and PR.
-    - App Hosting backend `joshcoles-com` (`us-east4`) deploys `main` automatically, at
-      https://joshcoles-com--portfolio-site-5672a.us-east4.hosted.app/. Checked every route there.
-    - GitHub CLI installed and signed in on the PC.
-- **Next:** move joshcoles.com to App Hosting (needs the PC and Josh at the console). In the
-  Firebase console: App Hosting → `joshcoles-com` → Settings → Domains → Add custom domain
-  (`joshcoles.com`, then `www` if used). Compare the DNS records it asks for with the current
-  ones before changing anything at the registrar. Done = joshcoles.com serves the App Hosting
-  build (`curl -sI https://joshcoles.com` shows Next's `cache-control: s-maxage=…`). Then the
-  Phase 1 cleanup items, then Phase 2.
-- **Waiting on Josh:** the domain move above, and turning on "Automatically delete head
-  branches" in the GitHub repo settings.
+- **Last done (2026-12-27):**
+    - Confirmed joshcoles.com and `www` have moved to App Hosting, and checked the site on phone
+      and desktop.
+    - Removed `firebase.json`, disabled the old static Hosting site and removed its custom domains.
+- **Next:** the remaining Phase 1 items (status checks, Node version, cold starts), then Phase 2,
+  starting with the schema and first migration.
+- **Waiting on Josh:** "Require status checks" in the `main` branch rule, and "Automatically delete
+  head branches" in the GitHub repo settings.
 
 ## Stack
 
@@ -97,10 +92,12 @@ Goal: the current site runs on App Hosting instead of static Hosting.
       503s while the first instance started, then none.
 - [x] Set the backend's live branch to `main` and turn on automatic rollouts. Done 2026-12-12;
       no required or ignored paths, so every push to `main` deploys.
-- [ ] Move the custom domain from Hosting to App Hosting. Keep the old Hosting site deployed
-      until the new one is confirmed, so rollback is just switching the domain back.
-- [ ] Once the domain has moved and settled: delete `firebase.json` and the static Hosting
-      site, and turn on "Require status checks" (the CI job) in the `main` branch rule.
+- [x] Move the custom domain from Hosting to App Hosting. Confirmed 2026-12-27, for both
+      `joshcoles.com` and `www`.
+- [x] Delete `firebase.json`, which only configured static Hosting.
+- [x] Disable the old static Hosting site and remove its custom domains. Done 2026-12-27. It's the
+      project's default site, which Firebase doesn't allow deleting, so it stays listed.
+- [ ] Turn on "Require status checks" (the CI job) in the `main` branch rule.
 - [ ] Match Node versions: App Hosting runs Node 24 (`nodejs24`), while `engines.node` in
       `package.json` (also used by CI) says `22.x`. Pick one and set both.
 - [ ] Watch cold starts after the domain moves. The first rollout gave a few 503s while its
