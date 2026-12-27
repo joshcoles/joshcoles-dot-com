@@ -146,10 +146,9 @@ https://joshcoles-com--portfolio-site-5672a.us-east4.hosted.app/.
 **Headers:** Next sets a year-long cache on `/_next/static/` (file names change on every build).
 `next.config.ts` adds a week-long cache for `/images/`.
 
-**Old static Hosting.** Until the domain moves to App Hosting (Phase 1 in `ROADMAP.md`),
-joshcoles.com is still served by the last static deploy to Firebase Hosting, configured by
-`firebase.json`. That deploy is kept as the rollback; it can no longer be rebuilt from `main`,
-since the build no longer writes `out/`.
+**Domain:** joshcoles.com and `www` are connected to the App Hosting backend. The project's
+original static Firebase Hosting site is retired. Firebase doesn't allow deleting a project's default
+Hosting site, so it stays listed in the console but shouldn't be deployed to.
 
 ## Analytics
 
