@@ -10,15 +10,19 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** `db/seed` (PR open).
-- **Last done (2026-12-27):**
-    - Applied the first schema (`db/migrations/0001_init.sql`) to production. Its tables are empty.
-    - Wrote the seed script (`db/seed.mts`), tested on a local Postgres.
-- **Next:** from the PC, try it on the throwaway Neon branch: `neon checkout schema-test`, then
-  `npm run db:seed`. If the tables look right, merge the PR, `neon checkout production` and
-  `npm run db:seed:production`. Then the data layer: `src/db/pool.ts` and `src/db/queries.ts`.
-- **Waiting on Josh:** the Neon steps above (web sessions can't reach the database), and "Require
-  status checks" in the `main` branch rule.
+- **Branch:** none in progress. `main` is the only branch.
+- **Last done (2026-12-28):**
+    - Production has the schema and a full copy of `site.ts`, loaded with `npm run db:seed:production`.
+    - Stored the pooled production `DATABASE_URL` in Secret Manager as `database-url`, with access
+      for the `joshcoles-com` backend. Nothing reads it yet.
+- **Next:** the data layer, on a branch named `db/data-layer`: `src/db/pool.ts` and
+  `src/db/queries.ts`, returning the same `SiteContent` shape, and the `database-url` secret in
+  `apphosting.yaml`. Pages are prerendered, so the secret has to be available at `BUILD` as well as
+  `RUNTIME`, and CI's build needs a database too. Done = every page reads from Postgres and looks the
+  same as before.
+- **Watch out:** the site still reads `site.ts`. Any text changed there before the switch has to be
+  copied into the database too, because the seed only fills empty tables.
+- **Waiting on Josh:** "Require status checks" in the `main` branch rule, if not already on.
 
 ## Stack
 
@@ -111,8 +115,8 @@ Goal: every page reads its content from Postgres instead of `site.ts`.
 
 - [x] Add `pg` and `@types/pg`.
 - [ ] One shared pool in `src/db/pool.ts`, reading the pooled `DATABASE_URL` through `@neon/env`'s
-      `parseEnv`. Put `DATABASE_URL` in Secret Manager for production (it's already in `.env.local`
-      for local work).
+      `parseEnv`. Production's `DATABASE_URL` is in Secret Manager as `database-url`; local work uses
+      `.env.local`.
 - [x] Design the schema from `types.ts`:
     - Tables for repeating content: `roles`, `role_highlights`, `activities`, `activity_tags`,
       `status_cards`, `employers`, `links`, `media`, `section_images`. Lists have a `sort_order`
@@ -125,8 +129,8 @@ Goal: every page reads its content from Postgres instead of `site.ts`.
 - [x] Write `db/migrations/0001_init.sql` and a runner (`npm run db:migrate`) that applies new
       files inside a transaction over `DATABASE_URL_UNPOOLED`. The pooled connection breaks
       schema changes in confusing ways. CI runs it against an empty Postgres 18.
-- [ ] Try every migration on a throwaway Neon branch first (`neon checkout <name> --create`),
-      then apply it to production.
+- [x] Try the first migration on a throwaway Neon branch (`neon checkout <name> --create`), then
+      apply it to production. Do the same for every later one.
 - [x] Write a seed script (`npm run db:seed`) that loads the current `site.ts` into the
       database.
 - [ ] Add a data layer (`src/db/queries.ts`) that returns the same `SiteContent` shape the
