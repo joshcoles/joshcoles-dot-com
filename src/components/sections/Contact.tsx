@@ -1,10 +1,10 @@
 import Button from '@/components/ui/Button';
 import Container from '@/components/ui/Container';
 import TextLink from '@/components/ui/TextLink';
-import { site } from '@/content/site';
+import { getSite } from '@/content/getSite';
 
-export default function Contact() {
-	const { contact, person } = site;
+export default async function Contact() {
+	const { contact, person } = await getSite();
 
 	return (
 		<section

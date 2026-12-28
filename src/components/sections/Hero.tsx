@@ -1,10 +1,10 @@
 import Button from '@/components/ui/Button';
 import Container from '@/components/ui/Container';
 import ImageFrame from '@/components/ui/ImageFrame';
-import { site } from '@/content/site';
+import { getSite } from '@/content/getSite';
 
-export default function Hero() {
-	const { hero, person } = site;
+export default async function Hero() {
+	const { hero, person } = await getSite();
 
 	return (
 		<section id="top" className="pt-8 pb-9 md:pt-18 md:pb-14">

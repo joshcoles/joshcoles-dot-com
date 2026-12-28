@@ -1,18 +1,17 @@
 import Link from 'next/link';
-import { site } from '@/content/site';
-import type { SiteLink } from '@/content/types';
+import { getSite } from '@/content/getSite';
+import type { SiteContent, SiteLink } from '@/content/types';
 import MobileMenu from './MobileMenu';
 
 /** Nav links plus the resume link when a PDF is available. */
-export function navLinks(): SiteLink[] {
-	const { resumePdf } = site.person;
-	return resumePdf
-		? [...site.nav, { label: 'Resume', href: resumePdf, external: true }]
-		: site.nav;
+function navLinks({ nav, person }: SiteContent): SiteLink[] {
+	const { resumePdf } = person;
+	return resumePdf ? [...nav, { label: 'Resume', href: resumePdf, external: true }] : nav;
 }
 
-export default function Header() {
-	const links = navLinks();
+export default async function Header() {
+	const site = await getSite();
+	const links = navLinks(site);
 
 	return (
 		<header className="relative border-b-[1.5px] border-line bg-surface">

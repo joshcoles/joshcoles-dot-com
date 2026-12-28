@@ -2,13 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cacheLife } from 'next/cache';
 import { ImageResponse } from 'next/og';
-import { site } from '@/content/site';
 
 /**
  * The card shown when a link to the site is shared (LinkedIn, Slack, iMessage...). Rendered once
- * at build time and used by every page.
+ * at build time and used by every page. Its words are written here rather than read from the
+ * database, because `alt` has to be a constant and should match what the card says.
  */
-export const alt = `${site.person.name}: ${site.meta.description}`;
+const name = 'Josh Coles';
+const tagline = 'Software developer and disc golf course co-owner in Charlottetown, PEI.';
+export const alt = `${name}: ${tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -80,10 +82,10 @@ export default async function Image() {
 						marginBottom: 28,
 					}}
 				>
-					{site.person.name}
+					{name}
 				</div>
 				<div style={{ display: 'flex', color: '#d9c3a8', fontSize: 31, lineHeight: 1.3 }}>
-					Software developer and disc golf course co-owner in Charlottetown, PEI.
+					{tagline}
 				</div>
 			</div>
 			{/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse needs a plain img. */}

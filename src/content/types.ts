@@ -1,6 +1,6 @@
 /**
- * Shape of all site content. Components read only from these types, so the static data in
- * site.ts can later be swapped for a database (e.g. Firestore) without touching the UI.
+ * Shape of all site content. Components read only from these types, so they don't know or care that
+ * it comes from Postgres (see getSite.ts).
  */
 
 export interface SiteLink {

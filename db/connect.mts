@@ -1,6 +1,7 @@
 import { parseEnv } from '@neon/env';
 import pg from 'pg';
 import config from '../neon.ts';
+import { isLocalDatabase, secureUrl } from '../src/db/url.ts';
 
 /**
  * Opens a connection for the database scripts, after printing which branch it's for.
@@ -18,9 +19,8 @@ export async function connect({
 	// The direct connection, not the pooled one: a session lock (see migrate.mts) needs every query to
 	// reach the same session, and the pooler doesn't promise that.
 	const { postgres } = parseEnv(config, ['DATABASE_URL_UNPOOLED']);
-	const url = new URL(postgres.databaseUrlUnpooled);
-	const isLocal = ['localhost', '127.0.0.1'].includes(url.hostname);
-	const branch = isLocal ? 'local' : (process.env.NEON_BRANCH ?? 'unknown');
+	const url = secureUrl(postgres.databaseUrlUnpooled);
+	const branch = isLocalDatabase(url) ? 'local' : (process.env.NEON_BRANCH ?? 'unknown');
 	console.log(`Branch: ${branch} (${url.hostname}${url.pathname})`);
 
 	// An unknown branch might be production, so it gets the same treatment.
@@ -29,10 +29,6 @@ export async function connect({
 			`This would change the ${branch} branch. Use "npm run ${productionCommand}" if you mean it, or switch with "neon checkout <name>".`,
 		);
 	}
-
-	// Encrypt, and check the server's certificate. Neon's own URLs say `require`, which pg treats the
-	// same way today but plans to loosen in version 9.
-	if (!isLocal) url.searchParams.set('sslmode', 'verify-full');
 
 	const client = new pg.Client({ connectionString: url.href });
 	await client.connect();

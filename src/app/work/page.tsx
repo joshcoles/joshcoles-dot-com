@@ -2,30 +2,33 @@ import type { Metadata } from 'next';
 import Button from '@/components/ui/Button';
 import Container from '@/components/ui/Container';
 import Eyebrow from '@/components/ui/Eyebrow';
-import { site } from '@/content/site';
+import { getSite } from '@/content/getSite';
 import { alt, contentType, size } from '../opengraph-image';
 
-const title = `Work history · ${site.person.name}`;
-const description = `${site.person.name}'s work history: frontend and full-stack roles at Maximus Canada, Sensei Labs and Widerfunnel.`;
+export async function generateMetadata(): Promise<Metadata> {
+	const { person } = await getSite();
+	const title = `Work history · ${person.name}`;
+	const description = `${person.name}'s work history: frontend and full-stack roles at Maximus Canada, Sensei Labs and Widerfunnel.`;
 
-export const metadata: Metadata = {
-	title,
-	description,
-	// A page's openGraph replaces the layout's whole object (share image included), so the shared
-	// fields are repeated here.
-	openGraph: {
+	return {
 		title,
 		description,
-		url: '/work',
-		siteName: site.person.name,
-		locale: 'en_CA',
-		type: 'website',
-		images: [{ url: '/opengraph-image', ...size, type: contentType, alt }],
-	},
-};
+		// A page's openGraph replaces the layout's whole object (share image included), so the shared
+		// fields are repeated here.
+		openGraph: {
+			title,
+			description,
+			url: '/work',
+			siteName: person.name,
+			locale: 'en_CA',
+			type: 'website',
+			images: [{ url: '/opengraph-image', ...size, type: contentType, alt }],
+		},
+	};
+}
 
-export default function WorkPage() {
-	const { work, person } = site;
+export default async function WorkPage() {
+	const { work, person } = await getSite();
 
 	return (
 		<>

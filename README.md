@@ -1,8 +1,8 @@
 # joshcoles.com
 
 Josh Coles's personal site: a Next.js app on Firebase App Hosting. It has two pages (home and
-`/work`) and a custom 404. Every page is still prerendered at build time; the server is there so
-a database and an admin panel can follow (see [`ROADMAP.md`](ROADMAP.md)).
+`/work`) and a custom 404. The content is in Postgres on Neon, and pages are prerendered from it.
+An admin panel to edit it comes next (see [`ROADMAP.md`](ROADMAP.md)).
 
 If you're coming back to this after a while, read [Coming back to it](#coming-back-to-it) first.
 
@@ -10,6 +10,9 @@ If you're coming back to this after a while, read [Coming back to it](#coming-ba
 
 Needs Node 24 and npm. The Firebase CLI (`npm i -g firebase-tools`) is only needed for managing
 App Hosting from the terminal; deploys happen on push.
+
+The site needs a database to run or build. `neon checkout <branch>` points `.env.local` at one (see
+[Database](#database)).
 
 ```sh
 npm install
@@ -33,11 +36,13 @@ npm start            # serves it at http://localhost:3000, as App Hosting would
 | `npm run lint`         | ESLint.                                                                  |
 | `npm run typecheck`    | Generates route types (`next typegen`), then runs TypeScript, no output. |
 | `npm run db:migrate`   | Applies new database migrations (see [Database](#database)).             |
+| `npm run db:check`     | Compares the database with `site.ts`. Changes nothing.                   |
 | `npm run format`       | Prettier over the repo (tabs, single quotes, sorted Tailwind classes).   |
 | `npm run format:check` | Prettier without writing, as CI runs it.                                 |
 
 CI (`.github/workflows/ci.yml`) runs the format check, lint, typecheck and build on every push
-and pull request, and applies the migrations to an empty Postgres.
+and pull request. It sets up a Postgres of its own first, which also tests the migrations, the seed
+and the queries.
 
 ## Stack
 
@@ -59,8 +64,13 @@ from memory. `AGENTS.md` says the same for AI agents.
 ```
 src/
   content/
-    site.ts        ← ALL copy, links, image paths and the analytics ID. Edit this to change text.
-    types.ts       ← the shape of site.ts
+    getSite.ts     ← reads all content from Postgres, cached. Components call this.
+    types.ts       ← the shape of the content
+    schemas.ts     checks the JSON in the `sections` table
+    site.ts        starting content for a new database. The live site doesn't read it.
+  db/
+    queries.ts     every SQL query, turning rows into the types above
+    pool.ts        the shared connection pool
   app/             ← routes and Next.js file conventions
     layout.tsx       header, footer, fonts, page metadata, analytics
     page.tsx         home page: stacks the sections below
@@ -92,8 +102,21 @@ photos-raw/        original photos, full size. Git-ignored; keep your own backup
 
 ### Edit text
 
-Everything a visitor reads is in `src/content/site.ts`, including the 404 page. Components only
-handle layout. Change the text, run `npm run dev` and check it.
+Everything a visitor reads is in the database, including the 404 page. Until the admin panel exists,
+change it with SQL: Neon console → **SQL Editor**, with the `production` branch selected.
+
+```sql
+-- A list item is a row in its own table.
+update status_cards set body = 'New text.' where tag = 'Looking';
+
+-- One-off copy is a field in that section's JSON. The new value goes inside the double quotes.
+update sections
+set content = jsonb_set(content, '{updated}', '"Updated January 2027"')
+where key = 'rightNow';
+```
+
+An apostrophe inside SQL text is typed twice: `'I''m'`. The site picks a change up within about an
+hour. To see it sooner, start a rollout from the Firebase console (App Hosting → `joshcoles-com`).
 
 ### Add or swap a photo
 
@@ -111,11 +134,12 @@ handle layout. Change the text, run `npm run dev` and check it.
 
     `.rotate()` applies the phone's orientation, and sharp drops EXIF and GPS data by default.
 
-3. In `site.ts`, set the slot's `src` to `/images/NAME.webp` and write a real `alt`: what the
-   photo shows, for people using screen readers. If the crop cuts off the subject, set
-   `position` (CSS `object-position`, e.g. `'60% 40%'`) to move the focus.
+3. Merge and deploy the file, then update the photo's row in the `media` table: `src` is
+   `/images/NAME.webp`, and `alt` says what the photo shows, for people using screen readers. If the
+   crop cuts off the subject, set `position` (CSS `object-position`, e.g. `60% 40%`) to move the
+   focus.
 
-A slot without `src` shows a dashed placeholder naming the shot it wants.
+A spot whose `media_id` is null shows a dashed placeholder naming the shot it wants.
 
 Browsers cache files in `/images/` for a week. If you replace a photo but keep its file name,
 returning visitors may see the old one for up to a week; give the new file a new name if that
@@ -124,7 +148,7 @@ matters.
 ### Add a page
 
 Create `src/app/<name>/page.tsx` with a `metadata` export, then add the route to the list in
-`src/app/sitemap.ts`, and add a nav link in `site.ts` if it needs one.
+`src/app/sitemap.ts`, and add a row to the `links` table if it needs a nav link.
 
 ### Change the share card
 
@@ -158,7 +182,11 @@ Hosting site, so it stays listed in the console but shouldn't be deployed to.
 
 ## Database
 
-Postgres on Neon. The site doesn't read from it yet; that's the rest of Phase 2 in `ROADMAP.md`.
+Postgres on Neon. `getSite()` reads everything in one go and caches it for an hour, so visitors never
+wait for the database, and the site stays up if the database is down. A build does need it: if it
+can't be reached, the build fails and the previous version stays live.
+
+On App Hosting, `DATABASE_URL` comes from the `database-url` secret (`apphosting.yaml`).
 
 To change the schema, add the next numbered file to `db/migrations/` (`0002_add_something.sql`).
 Never edit one that has been applied: the runner notices and stops. Try it on a throwaway branch
@@ -179,7 +207,7 @@ stops if any table already has content, so it can't overwrite edits.
 
 ## Analytics
 
-Google Analytics 4, using the measurement ID in `site.ts` (`meta.analyticsId`). `src/components/layout/Analytics.tsx` loads gtag.js directly rather than
+Google Analytics 4, using the measurement ID in the `meta` section (`analyticsId`). `src/components/layout/Analytics.tsx` loads gtag.js directly rather than
 the Firebase SDK, and **only on joshcoles.com**, so local dev and preview channels don't
 pollute the numbers. Reports are in the Firebase console (Analytics) or at
 [analytics.google.com](https://analytics.google.com). Remove the ID to turn analytics off.
@@ -201,17 +229,15 @@ pollute the numbers. Reports are in the Firebase console (Analytics) or at
 2. Check whether Next has a new major version (`npm outdated`). If you upgrade, read the upgrade
    guide in `node_modules/next/dist/docs/` and rebuild. The Cache Components settings in
    `next.config.ts` are the things most likely to change.
-3. `npm run dev` and look at the site. The "Right now" section in `site.ts` is the part most
-   likely to be stale; update it and its "Updated" date.
+3. `npm run dev` and look at the site. The "Right now" section is the part most likely to be
+   stale; update it and its "Updated" date.
 4. Push a branch, open a pull request, let CI pass, then merge to deploy.
 
 ## History and plans
 
 - `v2-final` (git tag) is the last version of the old React site (`git checkout v2-final` to
   look at it). `v3.0` is the launch of this one.
-- Planned: move the content in `site.ts` into Postgres (on Neon) and add a sign-in-protected
-  `/admin` page to edit it (so "Right now" can be updated from a phone). The plan, its progress
-  and the decisions behind it are in [`ROADMAP.md`](ROADMAP.md). `site.ts` and `types.ts` are
-  shaped so components won't need to change much when that happens.
+- Planned: a sign-in-protected `/admin` page to edit the content, so "Right now" can be updated from
+  a phone. The plan, its progress and the decisions behind it are in [`ROADMAP.md`](ROADMAP.md).
 - Working on this with Claude Code: `CLAUDE.md` has the rules and the facts that matter, and
   `.claude/skills/` holds the commit and handoff skills, so sessions on any device behave the same.

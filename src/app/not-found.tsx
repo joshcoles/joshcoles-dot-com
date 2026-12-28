@@ -2,15 +2,16 @@ import type { Metadata } from 'next';
 import Button from '@/components/ui/Button';
 import Container from '@/components/ui/Container';
 import Eyebrow from '@/components/ui/Eyebrow';
-import { site } from '@/content/site';
+import { getSite } from '@/content/getSite';
 
-export const metadata: Metadata = {
-	title: `Page not found · ${site.person.name}`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const { person } = await getSite();
+	return { title: `Page not found · ${person.name}` };
+}
 
 /** Shown for any unknown path. */
-export default function NotFound() {
-	const { notFound } = site;
+export default async function NotFound() {
+	const { notFound } = await getSite();
 	const [primary, ...rest] = notFound.links;
 
 	return (

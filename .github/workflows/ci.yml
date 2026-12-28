@@ -17,23 +17,7 @@ jobs:
     check:
         runs-on: ubuntu-latest
         timeout-minutes: 15
-        steps:
-            - uses: actions/checkout@v5
-            - uses: actions/setup-node@v5
-              with:
-                  node-version-file: package.json
-                  cache: npm
-            - run: npm ci
-            - run: npm run format:check
-            - run: npm run lint
-            - run: npm run typecheck
-            - run: npm run build
-
-    # Builds the database from nothing on the same Postgres version as Neon. The second run checks
-    # that a database which is already up to date is left alone.
-    migrations:
-        runs-on: ubuntu-latest
-        timeout-minutes: 10
+        # Pages are prerendered from the database, so the build needs one. Same version as Neon.
         services:
             postgres:
                 image: postgres:18
@@ -45,6 +29,7 @@ jobs:
                     --health-cmd pg_isready --health-interval 5s --health-timeout 5s
                     --health-retries 10
         env:
+            DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
             DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/postgres
         steps:
             - uses: actions/checkout@v5
@@ -53,6 +38,12 @@ jobs:
                   node-version-file: package.json
                   cache: npm
             - run: npm ci
+            - run: npm run format:check
+            - run: npm run lint
+            - run: npm run typecheck
             - run: npm run db:migrate
+            # Again, to check that a database already up to date is left alone.
             - run: npm run db:migrate
             - run: npm run db:seed
+            - run: npm run db:check
+            - run: npm run build
