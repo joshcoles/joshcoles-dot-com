@@ -10,18 +10,17 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** `db/schema` (draft PR), built on top of `infra/node-24` (PR #5). Merge #5 first.
+- **Branch:** none in progress. `main` is the only branch.
 - **Last done (2026-12-27):**
     - Retired the old static Hosting site and moved the repo to Node 24.
-    - Wrote the first schema (`db/migrations/0001_init.sql`) and the migration runner. Tested on a
-      local Postgres: all of `site.ts` goes in and comes back out identical.
-- **Next:** try the migration on a throwaway Neon branch, from the PC:
-  `neon checkout schema-test --create`, `npm run db:migrate`, look at the tables in the Neon
-  console, then `neon checkout production`. If it looks right, mark the PR ready and merge it, then
-  run `npm run db:migrate:production`. After that, the seed script (`npm run db:seed`).
-- **Waiting on Josh:** the Neon steps above (web sessions can't reach the database), "Require status
-  checks" in the `main` branch rule, and "Automatically delete head branches" in the GitHub repo
-  settings.
+    - Added the first schema (`db/migrations/0001_init.sql`) and the migration runner, and tried them
+      on the throwaway Neon branch `schema-test`.
+- **Next:** apply the schema to production from the PC: `neon checkout production`, then
+  `npm run db:migrate:production`. Then, on a new branch, write the seed script
+  (`npm run db:seed`) that loads `site.ts` into the tables.
+- **Waiting on Josh:** the production migration above (web sessions can't reach the database),
+  "Require status checks" in the `main` branch rule, and "Automatically delete head branches" in the
+  GitHub repo settings.
 
 ## Stack
 

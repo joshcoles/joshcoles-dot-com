@@ -109,9 +109,13 @@ async function main() {
 	// The direct connection, not the pooled one: the lock below belongs to a session, and the pooler
 	// can hand each query to a different session.
 	const { postgres } = parseEnv(config, ['DATABASE_URL_UNPOOLED']);
-	const { hostname, pathname } = new URL(postgres.databaseUrlUnpooled);
+	const url = new URL(postgres.databaseUrlUnpooled);
+	const { hostname, pathname } = url;
 	const isLocal = ['localhost', '127.0.0.1'].includes(hostname);
 	const branch = isLocal ? 'local' : (process.env.NEON_BRANCH ?? 'unknown');
+	// Encrypt, and check the server's certificate. Neon's own URLs say `require`, which pg treats the
+	// same way today but plans to loosen in version 9.
+	if (!isLocal) url.searchParams.set('sslmode', 'verify-full');
 	console.log(`Branch: ${branch} (${hostname}${pathname})`);
 
 	// An unknown branch might be production, so it gets the same treatment.
@@ -123,7 +127,7 @@ async function main() {
 	}
 
 	const migrations = await readMigrations();
-	const client = new pg.Client({ connectionString: postgres.databaseUrlUnpooled });
+	const client = new pg.Client({ connectionString: url.href });
 	await client.connect();
 	try {
 		if (flags.status) {
