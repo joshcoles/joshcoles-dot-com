@@ -8,7 +8,7 @@ If you're coming back to this after a while, read [Coming back to it](#coming-ba
 
 ## Quick start
 
-Needs Node 22 and npm. The Firebase CLI (`npm i -g firebase-tools`) is only needed for managing
+Needs Node 24 and npm. The Firebase CLI (`npm i -g firebase-tools`) is only needed for managing
 App Hosting from the terminal; deploys happen on push.
 
 ```sh
