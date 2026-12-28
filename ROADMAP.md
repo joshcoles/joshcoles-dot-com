@@ -12,13 +12,15 @@ session._
 
 - **Branch:** none in progress. `main` is the only branch.
 - **Last done (2026-12-27):**
-    - Confirmed joshcoles.com and `www` have moved to App Hosting, and checked the site on phone
-      and desktop.
-    - Removed `firebase.json`, disabled the old static Hosting site and removed its custom domains.
-- **Next:** the remaining Phase 1 items (status checks, Node version, cold starts), then Phase 2,
-  starting with the schema and first migration.
-- **Waiting on Josh:** "Require status checks" in the `main` branch rule, and "Automatically delete
-  head branches" in the GitHub repo settings.
+    - Retired the old static Hosting site and moved the repo to Node 24.
+    - Added the first schema (`db/migrations/0001_init.sql`) and the migration runner, and tried them
+      on the throwaway Neon branch `schema-test`.
+- **Next:** apply the schema to production from the PC: `neon checkout production`, then
+  `npm run db:migrate:production`. Then, on a new branch, write the seed script
+  (`npm run db:seed`) that loads `site.ts` into the tables.
+- **Waiting on Josh:** the production migration above (web sessions can't reach the database),
+  "Require status checks" in the `main` branch rule, and "Automatically delete head branches" in the
+  GitHub repo settings.
 
 ## Stack
 
@@ -109,20 +111,22 @@ Goal: the current site runs on App Hosting instead of static Hosting.
 
 Goal: every page reads its content from Postgres instead of `site.ts`.
 
-- [ ] Add `pg` and `@types/pg`. One shared pool in `src/db/pool.ts`, reading the pooled
-      `DATABASE_URL` through `@neon/env`'s `parseEnv`. Put `DATABASE_URL` in Secret Manager for
-      production (it's already in `.env.local` for local work).
-- [ ] Design the schema from `types.ts`:
-    - Tables for repeating content: `roles`, `role_highlights`, `activities`, `status_cards`,
-      `employers`, `links`, `media`. Each has a `sort_order` column for reordering.
+- [x] Add `pg` and `@types/pg`.
+- [ ] One shared pool in `src/db/pool.ts`, reading the pooled `DATABASE_URL` through `@neon/env`'s
+      `parseEnv`. Put `DATABASE_URL` in Secret Manager for production (it's already in `.env.local`
+      for local work).
+- [x] Design the schema from `types.ts`:
+    - Tables for repeating content: `roles`, `role_highlights`, `activities`, `activity_tags`,
+      `status_cards`, `employers`, `links`, `media`, `section_images`. Lists have a `sort_order`
+      column for reordering.
     - A `sections` table for one-off section copy (hero, contact, footer...), one row per
-      section, its fields stored as `jsonb` and validated by a Zod schema.
+      section, its fields stored as `jsonb`. The Zod schemas come with the data layer.
     - `created_at` and `updated_at` columns everywhere, with a trigger keeping `updated_at`
       current.
     - Real constraints: foreign keys, `not null`, and a unique sort order within each list.
-- [ ] Write `db/migrations/0001_init.sql` and a runner (`npm run db:migrate`) that applies new
+- [x] Write `db/migrations/0001_init.sql` and a runner (`npm run db:migrate`) that applies new
       files inside a transaction over `DATABASE_URL_UNPOOLED`. The pooled connection breaks
-      schema changes in confusing ways.
+      schema changes in confusing ways. CI runs it against an empty Postgres 18.
 - [ ] Try every migration on a throwaway Neon branch first (`neon checkout <name> --create`),
       then apply it to production.
 - [ ] Write a seed script (`npm run db:seed`) that loads the current `site.ts` into the
@@ -188,6 +192,15 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 
 Newest first. Record the reason, so later sessions don't reopen settled questions.
 
+- **2026-12-27: A photo and the spot it fills are stored separately.** `media` holds the file, alt
+  text and crop. The brief and placeholder colour sit on `activities` or `section_images`, so a
+  spot can be empty and a photo can be swapped. A photo in use can't be deleted.
+- **2026-12-27: `links` holds only lists of links** (nav and the 404 page). A card's or activity's
+  link is columns on its own row, since it's never shared and should go when the row goes.
+- **2026-12-27: Role dates stay as display text.** The site only ever prints them. Real date columns
+  can come in a later migration if something needs to sort or calculate with them.
+- **2026-12-27: `db:migrate` refuses to touch production; `db:migrate:production` is separate.** `neon
+checkout` decides which database `.env.local` points at, which is easy to forget.
 - **2026-12-12: Merge PRs with a merge commit.** Matches PR #2 and keeps each commit's message.
   `gh pr merge <n> --merge --delete-branch`.
 - **2026-12-12: Photos stay unoptimized (`images.unoptimized`) on App Hosting.** They're already

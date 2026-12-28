@@ -32,11 +32,12 @@ npm start            # serves it at http://localhost:3000, as App Hosting would
 | `npm start`            | Serves the last build.                                                   |
 | `npm run lint`         | ESLint.                                                                  |
 | `npm run typecheck`    | Generates route types (`next typegen`), then runs TypeScript, no output. |
+| `npm run db:migrate`   | Applies new database migrations (see [Database](#database)).             |
 | `npm run format`       | Prettier over the repo (tabs, single quotes, sorted Tailwind classes).   |
 | `npm run format:check` | Prettier without writing, as CI runs it.                                 |
 
 CI (`.github/workflows/ci.yml`) runs the format check, lint, typecheck and build on every push
-and pull request.
+and pull request, and applies the migrations to an empty Postgres.
 
 ## Stack
 
@@ -77,6 +78,9 @@ src/
 public/
   images/          optimized photos used on the site (served as-is)
   service-worker.js  kill switch for the old site's service worker (see Known quirks)
+db/
+  migrations/      numbered .sql files, applied in order
+  migrate.mts      the runner behind `npm run db:migrate`
 assets/            files read on the server, not served directly (the share card photo)
 photos-raw/        original photos, full size. Git-ignored; keep your own backup.
 .github/workflows/ CI
@@ -149,6 +153,24 @@ https://joshcoles-com--portfolio-site-5672a.us-east4.hosted.app/.
 **Domain:** joshcoles.com and `www` are connected to the App Hosting backend. The project's
 original static Firebase Hosting site is retired. Firebase doesn't allow deleting a project's default
 Hosting site, so it stays listed in the console but shouldn't be deployed to.
+
+## Database
+
+Postgres on Neon. The site doesn't read from it yet; that's the rest of Phase 2 in `ROADMAP.md`.
+
+To change the schema, add the next numbered file to `db/migrations/` (`0002_add_something.sql`).
+Never edit one that has been applied: the runner notices and stops. Try it on a throwaway branch
+before production:
+
+```sh
+neon checkout schema-test --create      # new branch; points .env.local at it
+npm run db:status                       # which branch, what's pending; changes nothing
+npm run db:migrate
+neon checkout production                # points .env.local back
+npm run db:migrate:production           # the only command that touches production
+```
+
+New branches delete themselves after 7 days (`neon.ts`).
 
 ## Analytics
 
