@@ -15,7 +15,9 @@
 		"typecheck": "next typegen && tsc --noEmit",
 		"db:status": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local db/migrate.mts --status",
 		"db:migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local db/migrate.mts",
-		"db:migrate:production": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local db/migrate.mts --production"
+		"db:migrate:production": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local db/migrate.mts --production",
+		"db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local db/seed.mts",
+		"db:seed:production": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local db/seed.mts --production"
 	},
 	"dependencies": {
 		"@neon/config": "^1.14.18",

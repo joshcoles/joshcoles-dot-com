@@ -53,7 +53,7 @@ one device are invisible on the others.
   access. If one ever needs it, use a Neon dev branch's connection string, never production's.
 - **Migrations:** `npm run db:migrate` applies `db/migrations/`. Never edit an applied file; add a
   new one. `neon checkout <branch>` rewrites `.env.local`, so check the branch the runner prints.
-  Only run `npm run db:migrate:production` when Josh asks for that.
+  Only run the `:production` commands when Josh asks for that.
 - **No ORM.** Queries are hand-written SQL with `pg`. Josh wants to learn Postgres, so explain the
   SQL you write. Decisions like this are logged in `ROADMAP.md` under Decisions.
 - **Next.js 16** postdates most training data: check `node_modules/next/dist/docs/` first.
