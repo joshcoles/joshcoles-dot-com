@@ -10,15 +10,14 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** `db/data-layer` (PR open): every page reads its content from Postgres.
-- **Last done (2026-12-28):**
-    - Production has the schema and content, and its connection string is in Secret Manager.
-    - Built the data layer. Every page compared the same as the `site.ts` version, and the site stayed
-      up with the database switched off.
-- **Next:** from the PC, on this branch with `neon checkout production`, run `npm run db:check`. If it
-  matches, merge the PR and watch the rollout: it's the first build that reads the secret. Then Phase
-  3 (sign-in and the admin shell).
-- **Waiting on Josh:** the check above, and "Require status checks" (`check`) in the `main` branch rule.
+- **Branch:** none in progress. `main` is the only branch.
+- **Last done (2026-12-28):** the live site reads all its content from Postgres (PR #8). The rollout
+  built with the `database-url` secret, and every page was checked live.
+- **Next:** Phase 3, sign-in and the admin shell, on a branch named `admin/auth`. Start with Google
+  sign-in and the session cookie, then `requireAdmin()`.
+- **Until the admin exists:** live text is edited with SQL in Neon (README, "Edit text"). `site.ts` only
+  seeds new databases.
+- **Waiting on Josh:** "Require status checks" (`check`) in the `main` branch rule.
 
 ## Stack
 
