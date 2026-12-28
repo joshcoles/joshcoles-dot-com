@@ -10,19 +10,15 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** none in progress. `main` is the only branch.
+- **Branch:** `db/data-layer` (PR open): every page reads its content from Postgres.
 - **Last done (2026-12-28):**
-    - Production has the schema and a full copy of `site.ts`, loaded with `npm run db:seed:production`.
-    - Stored the pooled production `DATABASE_URL` in Secret Manager as `database-url`, with access
-      for the `joshcoles-com` backend. Nothing reads it yet.
-- **Next:** the data layer, on a branch named `db/data-layer`: `src/db/pool.ts` and
-  `src/db/queries.ts`, returning the same `SiteContent` shape, and the `database-url` secret in
-  `apphosting.yaml`. Pages are prerendered, so the secret has to be available at `BUILD` as well as
-  `RUNTIME`, and CI's build needs a database too. Done = every page reads from Postgres and looks the
-  same as before.
-- **Watch out:** the site still reads `site.ts`. Any text changed there before the switch has to be
-  copied into the database too, because the seed only fills empty tables.
-- **Waiting on Josh:** "Require status checks" in the `main` branch rule, if not already on.
+    - Production has the schema and content, and its connection string is in Secret Manager.
+    - Built the data layer. Every page compared the same as the `site.ts` version, and the site stayed
+      up with the database switched off.
+- **Next:** from the PC, on this branch with `neon checkout production`, run `npm run db:check`. If it
+  matches, merge the PR and watch the rollout: it's the first build that reads the secret. Then Phase
+  3 (sign-in and the admin shell).
+- **Waiting on Josh:** the check above, and "Require status checks" (`check`) in the `main` branch rule.
 
 ## Stack
 
@@ -49,7 +45,8 @@ session._
 - **Components don't change shape.** UI components already read only from the types in
   `src/content/types.ts`. The data source changes underneath them; the components stay the same.
 - **Public pages stay static-fast.** Pages are cached with `'use cache'` and `cacheTag`. Admin
-  saves call `updateTag`, so a change appears immediately without rebuilding the site.
+  saves call `updateTag`, so a change appears immediately without rebuilding the site (see the catch
+  in Phase 4).
 - **Check auth in every Server Action.** `proxy.ts` (Next 16's name for middleware) redirects
   signed-out visitors away from `/admin`, but each action verifies the session itself too.
   The Next docs warn that proxy alone isn't enough.
@@ -114,9 +111,8 @@ Goal: the current site runs on App Hosting instead of static Hosting.
 Goal: every page reads its content from Postgres instead of `site.ts`.
 
 - [x] Add `pg` and `@types/pg`.
-- [ ] One shared pool in `src/db/pool.ts`, reading the pooled `DATABASE_URL` through `@neon/env`'s
-      `parseEnv`. Production's `DATABASE_URL` is in Secret Manager as `database-url`; local work uses
-      `.env.local`.
+- [x] One shared pool in `src/db/pool.ts`. Production's `DATABASE_URL` is in Secret Manager as
+      `database-url`; local work uses `.env.local`.
 - [x] Design the schema from `types.ts`:
     - Tables for repeating content: `roles`, `role_highlights`, `activities`, `activity_tags`,
       `status_cards`, `employers`, `links`, `media`, `section_images`. Lists have a `sort_order`
@@ -133,12 +129,12 @@ Goal: every page reads its content from Postgres instead of `site.ts`.
       apply it to production. Do the same for every later one.
 - [x] Write a seed script (`npm run db:seed`) that loads the current `site.ts` into the
       database.
-- [ ] Add a data layer (`src/db/queries.ts`) that returns the same `SiteContent` shape the
-      components use today. Pages switch from importing `site.ts` to calling it, cached with
-      `'use cache'` and tagged per section.
+- [x] Add a data layer (`src/db/queries.ts`) that returns the same `SiteContent` shape the
+      components use. Pages call `getSite()`, cached with `'use cache'`. The JSON in `sections` is
+      checked with Zod.
 - [ ] Neon branches: `production` for the live site, `dev` for local work. Later, a throwaway branch for
       each CI run.
-- [ ] Keep `site.ts` only as seed data.
+- [x] Keep `site.ts` only as seed data.
 
 ## Phase 3: Auth and the admin shell
 
@@ -157,7 +153,11 @@ Goal: every piece of copy on the site can be changed from the admin.
 
 - [ ] One form per section, using Server Actions with Zod validation and field-level errors.
 - [ ] Lists (roles, activities, cards, links): add, edit, delete and drag to reorder.
-- [ ] Saving calls `updateTag` for that section, so the public page updates immediately.
+- [ ] Saving calls `updateTag('site')`, so the public page updates immediately. That only clears the
+      cache of the server instance handling the save. Another instance, or a new one after scaling to
+      zero, starts from the copy made at build time and catches up in the background, so a visitor
+      could briefly see old text. Decide how to handle it: a shared cache handler, or starting a
+      rollout after a save.
 - [ ] Longer copy in Markdown, rendered safely on the public site.
 - [ ] A "view on site" link and an unsaved-changes warning.
 - [ ] Nice to have: draft and publish states, so changes can be reviewed before going live.
@@ -194,6 +194,12 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 
 Newest first. Record the reason, so later sessions don't reopen settled questions.
 
+- **2026-12-28: One cached read for all content, with one tag (`site`).** The first plan was a tag per
+  section, but the whole site is about 50 rows and one person edits it.
+- **2026-12-28: Cached content refreshes hourly and lasts a year.** The refresh happens in the
+  background, so a visitor never waits for the database, and an outage only means older text.
+- **2026-12-28: The site reads `DATABASE_URL` directly.** `@neon/env` would bundle Neon's management
+  library into the server to read one variable. The scripts in `db/` still use it.
 - **2026-12-27: The seed only fills empty tables.** Once the admin exists, re-running it could wipe
   real edits. To start over while testing, make a fresh Neon branch.
 - **2026-12-27: A photo and the spot it fills are stored separately.** `media` holds the file, alt

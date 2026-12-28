@@ -4,7 +4,7 @@ import Analytics from '@/components/layout/Analytics';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import ServiceWorkerCleanup from '@/components/layout/ServiceWorkerCleanup';
-import { site } from '@/content/site';
+import { getSite } from '@/content/getSite';
 import './globals.css';
 
 const dmSans = DM_Sans({
@@ -12,22 +12,28 @@ const dmSans = DM_Sans({
 	subsets: ['latin'],
 });
 
-export const metadata: Metadata = {
-	metadataBase: new URL(site.meta.url),
-	title: site.meta.title,
-	description: site.meta.description,
-	openGraph: {
-		title: site.meta.title,
-		description: site.meta.description,
-		url: site.meta.url,
-		siteName: site.person.name,
-		locale: 'en_CA',
-		type: 'website',
-	},
-	twitter: { card: 'summary_large_image' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+	const { meta, person } = await getSite();
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+	return {
+		metadataBase: new URL(meta.url),
+		title: meta.title,
+		description: meta.description,
+		openGraph: {
+			title: meta.title,
+			description: meta.description,
+			url: meta.url,
+			siteName: person.name,
+			locale: 'en_CA',
+			type: 'website',
+		},
+		twitter: { card: 'summary_large_image' },
+	};
+}
+
+export default async function RootLayout({ children }: LayoutProps<'/'>) {
+	const { meta } = await getSite();
+
 	return (
 		<html lang="en" className={dmSans.variable}>
 			<body className="flex min-h-screen flex-col">
@@ -43,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 				</main>
 				<Footer />
 				<ServiceWorkerCleanup />
-				<Analytics />
+				<Analytics id={meta.analyticsId} siteUrl={meta.url} />
 			</body>
 		</html>
 	);

@@ -2,10 +2,10 @@ import Container from '@/components/ui/Container';
 import Eyebrow from '@/components/ui/Eyebrow';
 import { Badge } from '@/components/ui/Pill';
 import TextLink from '@/components/ui/TextLink';
-import { site } from '@/content/site';
+import { getSite } from '@/content/getSite';
 
-export default function RightNow() {
-	const { rightNow } = site;
+export default async function RightNow() {
+	const { rightNow } = await getSite();
 
 	return (
 		<section id="now" aria-labelledby="now-heading" className="bg-surface py-12 md:py-22">

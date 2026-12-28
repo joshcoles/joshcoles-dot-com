@@ -2,26 +2,20 @@
 
 import Script from 'next/script';
 import { useEffect, useState } from 'react';
-import { site } from '@/content/site';
-
-/** Hostnames that count as the live site. Local dev and Firebase preview channels are skipped. */
-const liveHosts = new Set([
-	new URL(site.meta.url).hostname,
-	`www.${new URL(site.meta.url).hostname}`,
-]);
 
 /**
  * Google Analytics 4 (the same property Firebase Analytics reports to), loaded with plain gtag.js
- * rather than the Firebase SDK to keep the bundle small. Only runs on the live domain.
+ * rather than the Firebase SDK to keep the bundle small. Only runs on the live domain (`siteUrl`,
+ * with or without www), so local dev and other addresses are skipped.
  */
-export default function Analytics() {
-	const id = site.meta.analyticsId;
+export default function Analytics({ id, siteUrl }: { id?: string; siteUrl: string }) {
 	const [isLive, setIsLive] = useState(false);
 
 	useEffect(() => {
+		const { hostname } = new URL(siteUrl);
 		// eslint-disable-next-line react-hooks/set-state-in-effect -- hostname is only known in the browser.
-		setIsLive(liveHosts.has(window.location.hostname));
-	}, []);
+		setIsLive([hostname, `www.${hostname}`].includes(window.location.hostname));
+	}, [siteUrl]);
 
 	if (!id || !isLive) return null;
 

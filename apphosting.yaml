@@ -11,10 +11,11 @@ runConfig:
     cpu: 1
     memoryMiB: 512
 
-# Environment variables and secrets (DATABASE_URL in Phase 2) go here. Secrets are stored in
-# Cloud Secret Manager and referenced by name, never written in this file.
-# env:
-#   - variable: DATABASE_URL
-#     secret: database-url
-#     availability:
-#       - RUNTIME
+# Secrets are stored in Cloud Secret Manager and referenced by name, never written in this file.
+env:
+    # The pooled Neon connection string. Pages are prerendered, so the build reads the database too.
+    - variable: DATABASE_URL
+      secret: database-url
+      availability:
+          - BUILD
+          - RUNTIME

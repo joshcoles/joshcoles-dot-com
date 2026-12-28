@@ -1,7 +1,8 @@
 import type { SiteContent } from './types';
 
 /**
- * All copy for the site. Drafted from the "Master Career Profile (Source of Truth)" doc and the
+ * The starting content for a new database (`npm run db:seed`). The live site reads Postgres, so
+ * editing this file does NOT change joshcoles.com. Drafted from the "Master Career Profile (Source of Truth)" doc and the
  * "Josh Coles Site Wireframe" design (v2, home base).
  */
 export const site: SiteContent = {

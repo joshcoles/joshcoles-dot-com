@@ -1,10 +1,10 @@
 import Container from '@/components/ui/Container';
 import Eyebrow from '@/components/ui/Eyebrow';
 import TextLink from '@/components/ui/TextLink';
-import { site } from '@/content/site';
+import { getSite } from '@/content/getSite';
 
-export default function WorkStrip() {
-	const { workStrip } = site;
+export default async function WorkStrip() {
+	const { workStrip } = await getSite();
 
 	return (
 		<section id="work" aria-label="Employers" className="pb-10 md:pb-22">

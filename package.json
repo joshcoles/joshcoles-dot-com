@@ -17,7 +17,8 @@
 		"db:migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local db/migrate.mts",
 		"db:migrate:production": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local db/migrate.mts --production",
 		"db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local db/seed.mts",
-		"db:seed:production": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local db/seed.mts --production"
+		"db:seed:production": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local db/seed.mts --production",
+		"db:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local db/check.mts"
 	},
 	"dependencies": {
 		"@neon/config": "^1.14.18",
@@ -25,7 +26,8 @@
 		"next": "16.5.0",
 		"pg": "^8.23.1",
 		"react": "19.3.1",
-		"react-dom": "19.3.1"
+		"react-dom": "19.3.1",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@fontsource/dm-sans": "^5.3.1",

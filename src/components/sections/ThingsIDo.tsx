@@ -3,10 +3,10 @@ import Eyebrow from '@/components/ui/Eyebrow';
 import ImageFrame from '@/components/ui/ImageFrame';
 import { Badge, Tag } from '@/components/ui/Pill';
 import TextLink from '@/components/ui/TextLink';
-import { site } from '@/content/site';
+import { getSite } from '@/content/getSite';
 
-export default function ThingsIDo() {
-	const { thingsIDo } = site;
+export default async function ThingsIDo() {
+	const { thingsIDo } = await getSite();
 
 	return (
 		<section id="things" aria-labelledby="things-heading" className="py-12 md:py-22">

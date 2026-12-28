@@ -1,19 +1,20 @@
 import { cacheLife } from 'next/cache';
 import Container from '@/components/ui/Container';
-import { site } from '@/content/site';
+import { getSite } from '@/content/getSite';
 
 /**
  * Reading the current time stops a page from being prerendered, so the year is cached. A day-long
- * cache means the footer catches up within a day of New Year.
+ * cache means the footer catches up within a day of New Year. `expire` is as long as getSite's,
+ * because a page expires as soon as anything on it does.
  */
 async function currentYear() {
 	'use cache';
-	cacheLife('days');
+	cacheLife({ stale: 300, revalidate: 60 * 60 * 24, expire: 60 * 60 * 24 * 365 });
 	return new Date().getFullYear();
 }
 
 export default async function Footer() {
-	const year = await currentYear();
+	const [site, year] = await Promise.all([getSite(), currentYear()]);
 
 	return (
 		<Container className="pb-12">

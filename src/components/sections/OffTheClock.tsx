@@ -2,10 +2,10 @@ import Container from '@/components/ui/Container';
 import Eyebrow from '@/components/ui/Eyebrow';
 import ImageFrame from '@/components/ui/ImageFrame';
 import { Tag } from '@/components/ui/Pill';
-import { site } from '@/content/site';
+import { getSite } from '@/content/getSite';
 
-export default function OffTheClock() {
-	const { offTheClock } = site;
+export default async function OffTheClock() {
+	const { offTheClock } = await getSite();
 	const [main, ...small] = offTheClock.images;
 
 	return (

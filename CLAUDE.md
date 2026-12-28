@@ -54,6 +54,10 @@ one device are invisible on the others.
 - **Migrations:** `npm run db:migrate` applies `db/migrations/`. Never edit an applied file; add a
   new one. `neon checkout <branch>` rewrites `.env.local`, so check the branch the runner prints.
   Only run the `:production` commands when Josh asks for that.
+- **Content is in Postgres, not `site.ts`.** `site.ts` only seeds new databases, so editing it doesn't
+  change the live site. Until the admin exists, content changes are SQL that Josh runs in Neon.
+- **`npm run dev` and `npm run build` need a database.** A cloud session can use a local Postgres: set
+  `DATABASE_URL` and `DATABASE_URL_UNPOOLED` to it, then `npm run db:migrate` and `npm run db:seed`.
 - **No ORM.** Queries are hand-written SQL with `pg`. Josh wants to learn Postgres, so explain the
   SQL you write. Decisions like this are logged in `ROADMAP.md` under Decisions.
 - **Next.js 16** postdates most training data: check `node_modules/next/dist/docs/` first.
