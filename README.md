@@ -81,6 +81,8 @@ public/
 db/
   migrations/      numbered .sql files, applied in order
   migrate.mts      the runner behind `npm run db:migrate`
+  seed.mts         loads site.ts into an empty database (`npm run db:seed`)
+  connect.mts      connection and production guard shared by both
 assets/            files read on the server, not served directly (the share card photo)
 photos-raw/        original photos, full size. Git-ignored; keep your own backup.
 .github/workflows/ CI
@@ -171,6 +173,9 @@ npm run db:migrate:production           # the only command that touches producti
 ```
 
 New branches delete themselves after 7 days (`neon.ts`).
+
+`npm run db:seed` loads `site.ts` into an empty database (`db:seed:production` for production). It
+stops if any table already has content, so it can't overwrite edits.
 
 ## Analytics
 

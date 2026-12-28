@@ -10,17 +10,15 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** none in progress. `main` is the only branch.
+- **Branch:** `db/seed` (PR open).
 - **Last done (2026-12-27):**
-    - Retired the old static Hosting site and moved the repo to Node 24.
-    - Added the first schema (`db/migrations/0001_init.sql`) and the migration runner, and tried them
-      on the throwaway Neon branch `schema-test`.
-- **Next:** apply the schema to production from the PC: `neon checkout production`, then
-  `npm run db:migrate:production`. Then, on a new branch, write the seed script
-  (`npm run db:seed`) that loads `site.ts` into the tables.
-- **Waiting on Josh:** the production migration above (web sessions can't reach the database),
-  "Require status checks" in the `main` branch rule, and "Automatically delete head branches" in the
-  GitHub repo settings.
+    - Applied the first schema (`db/migrations/0001_init.sql`) to production. Its tables are empty.
+    - Wrote the seed script (`db/seed.mts`), tested on a local Postgres.
+- **Next:** from the PC, try it on the throwaway Neon branch: `neon checkout schema-test`, then
+  `npm run db:seed`. If the tables look right, merge the PR, `neon checkout production` and
+  `npm run db:seed:production`. Then the data layer: `src/db/pool.ts` and `src/db/queries.ts`.
+- **Waiting on Josh:** the Neon steps above (web sessions can't reach the database), and "Require
+  status checks" in the `main` branch rule.
 
 ## Stack
 
@@ -129,7 +127,7 @@ Goal: every page reads its content from Postgres instead of `site.ts`.
       schema changes in confusing ways. CI runs it against an empty Postgres 18.
 - [ ] Try every migration on a throwaway Neon branch first (`neon checkout <name> --create`),
       then apply it to production.
-- [ ] Write a seed script (`npm run db:seed`) that loads the current `site.ts` into the
+- [x] Write a seed script (`npm run db:seed`) that loads the current `site.ts` into the
       database.
 - [ ] Add a data layer (`src/db/queries.ts`) that returns the same `SiteContent` shape the
       components use today. Pages switch from importing `site.ts` to calling it, cached with
@@ -192,6 +190,8 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 
 Newest first. Record the reason, so later sessions don't reopen settled questions.
 
+- **2026-12-27: The seed only fills empty tables.** Once the admin exists, re-running it could wipe
+  real edits. To start over while testing, make a fresh Neon branch.
 - **2026-12-27: A photo and the spot it fills are stored separately.** `media` holds the file, alt
   text and crop. The brief and placeholder colour sit on `activities` or `section_images`, so a
   spot can be empty and a photo can be swapped. A photo in use can't be deleted.

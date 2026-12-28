@@ -11,9 +11,8 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
-import { parseEnv } from '@neon/env';
-import pg from 'pg';
-import config from '../neon.ts';
+import type pg from 'pg';
+import { connect, run } from './connect.mts';
 
 const MIGRATIONS_DIR = new URL('./migrations/', import.meta.url);
 const FILE_NAME = /^\d{4}_[a-z0-9_]+\.sql$/;
@@ -106,29 +105,12 @@ async function main() {
 		options: { status: { type: 'boolean' }, production: { type: 'boolean' } },
 	});
 
-	// The direct connection, not the pooled one: the lock below belongs to a session, and the pooler
-	// can hand each query to a different session.
-	const { postgres } = parseEnv(config, ['DATABASE_URL_UNPOOLED']);
-	const url = new URL(postgres.databaseUrlUnpooled);
-	const { hostname, pathname } = url;
-	const isLocal = ['localhost', '127.0.0.1'].includes(hostname);
-	const branch = isLocal ? 'local' : (process.env.NEON_BRANCH ?? 'unknown');
-	// Encrypt, and check the server's certificate. Neon's own URLs say `require`, which pg treats the
-	// same way today but plans to loosen in version 9.
-	if (!isLocal) url.searchParams.set('sslmode', 'verify-full');
-	console.log(`Branch: ${branch} (${hostname}${pathname})`);
-
-	// An unknown branch might be production, so it gets the same treatment.
-	const needsFlag = branch === 'production' || branch === 'unknown';
-	if (needsFlag && !flags.production && !flags.status) {
-		throw new Error(
-			`This would change the ${branch} branch. Use "npm run db:migrate:production" if you mean it, or switch with "neon checkout <name>".`,
-		);
-	}
-
 	const migrations = await readMigrations();
-	const client = new pg.Client({ connectionString: url.href });
-	await client.connect();
+	const client = await connect({
+		// Reading the status is safe anywhere.
+		allowProduction: Boolean(flags.production || flags.status),
+		productionCommand: 'db:migrate:production',
+	});
 	try {
 		if (flags.status) {
 			const pending = new Set(await findPending(client, migrations));
@@ -161,10 +143,4 @@ async function main() {
 	}
 }
 
-try {
-	await main();
-} catch (error) {
-	console.error(error instanceof Error ? error.message : error);
-	if (error instanceof Error && error.cause) console.error(error.cause);
-	process.exitCode = 1;
-}
+await run(main);
