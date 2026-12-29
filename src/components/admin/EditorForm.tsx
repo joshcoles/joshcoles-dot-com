@@ -1,8 +1,21 @@
 'use client';
 
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef, useSyncExternalStore } from 'react';
 import { SmallButton } from './fields';
 import type { SectionFormState } from './useSectionForm';
+
+const subscribe = () => () => {};
+
+/**
+ * False in the page the server sends, and true once React is running in the browser. Anything typed
+ * at the moment it takes over can get mixed up with the saved text.
+ */
+const useReady = () =>
+	useSyncExternalStore(
+		subscribe,
+		() => true,
+		() => false,
+	);
 
 /** The form around a section's fields, with the save bar that stays at the bottom of the screen. */
 export default function EditorForm<Draft>({
@@ -18,6 +31,7 @@ export default function EditorForm<Draft>({
 	children: ReactNode;
 }) {
 	const { status, pending, dirty } = form;
+	const ready = useReady();
 	const element = useRef<HTMLFormElement>(null);
 
 	// Goes to the first field with a problem, once React has marked them.
@@ -36,8 +50,8 @@ export default function EditorForm<Draft>({
 			}}
 			className="max-w-2xl"
 		>
-			{/* Turns every field off while saving, so nothing typed in between gets lost. */}
-			<fieldset disabled={pending} className="flex min-w-0 flex-col gap-6">
+			{/* Fields are off until the page is ready, and while saving, so no typing gets lost. */}
+			<fieldset disabled={pending || !ready} className="flex min-w-0 flex-col gap-6">
 				{children}
 			</fieldset>
 

@@ -10,13 +10,14 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** `admin/lists` (PR open): forms for the sections with lists, which completes the text.
-- **Last done (2026-12-29):** every section's form, checks and SQL now come from one description
-  (`src/admin/sections.ts`), "Right now" included. Navigation moved in with the footer.
-- **Next:** merge it. Then Phase 5, uploads: photos and the résumé PDF. That also unlocks adding and
-  deleting "Things I do" tiles, which need a photo. The Phase 6 browser tests would be a good fit
-  before or alongside it, since the forms have only been tested with throwaway scripts.
-- **Waiting on Josh:** "Require status checks" (`check`) in the `main` branch rule.
+- **Branch:** `test/browser` (PR open): permanent browser tests, run by CI.
+- **Last done (2026-12-29):** all of the site's text can be edited at `/admin` (PR #14). Wrote the browser
+  tests, and checked that they fail when the sign-in check, the conflict check or the list handling
+  is broken.
+- **Next:** merge it, then Phase 5, uploads, on a branch named `admin/uploads`: photos, the résumé PDF,
+  and adding and deleting "Things I do" tiles.
+- **Waiting on Josh:** "Require status checks" in the `main` branch rule, for both `check` and
+  `browser`.
 
 ## Stack
 
@@ -179,8 +180,8 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 
 ## Phase 6: Polish
 
-- [ ] Playwright tests: public pages render, admin sign-in is blocked for non-admins, editing a
-      section updates the public page.
+- [x] Playwright tests: public pages render, admin sign-in is blocked for non-admins, editing a
+      section updates the public page. Done early, on 2026-12-29, before uploads.
 - [ ] Vitest tests for the data layer and Zod schemas.
 - [ ] Error monitoring (Sentry) and structured logs (Cloud Logging).
 - [ ] Edit history: an `audit_log` table recording who changed what and when, with restore.
@@ -192,6 +193,8 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 
 Newest first. Record the reason, so later sessions don't reopen settled questions.
 
+- **2026-12-29: Browser tests run against `next dev`.** Only that signs in against the Auth emulator, and
+  letting a production build do it would be a way in. So caching across servers isn't covered.
 - **2026-12-29: One description per section drives its form, checks and SQL.** Separate code for each
   would have been about eleven copies of the same save, conflict check and list handling.
 - **2026-12-29: The site's address and Analytics ID aren't in the admin.** A typo in either would quietly

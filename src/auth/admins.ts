@@ -1,5 +1,5 @@
 /** The Google accounts that can use the admin. Lowercase. */
-const ADMIN_EMAILS = ['josh@joshcoles.com'];
+export const ADMIN_EMAILS = ['josh@joshcoles.com'];
 
 /** The parts of a verified Firebase token that decide who gets in. */
 interface Claims {

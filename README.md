@@ -39,6 +39,7 @@ npm start            # serves it at http://localhost:3000, as App Hosting would
 | `npm run typecheck`    | Generates route types (`next typegen`), then runs TypeScript, no output. |
 | `npm run db:migrate`   | Applies new database migrations (see [Database](#database)).             |
 | `npm run db:check`     | Compares the database with `site.ts`. Changes nothing.                   |
+| `npm run test:e2e`     | Browser tests (see [Tests](#tests)).                                     |
 | `npm run format`       | Prettier over the repo (tabs, single quotes, sorted Tailwind classes).   |
 | `npm run format:check` | Prettier without writing, as CI runs it.                                 |
 
@@ -98,6 +99,7 @@ src/
 public/
   images/          optimized photos used on the site (served as-is)
   service-worker.js  kill switch for the old site's service worker (see Known quirks)
+e2e/               browser tests
 db/
   migrations/      numbered .sql files, applied in order
   migrate.mts      the runner behind `npm run db:migrate`
@@ -227,6 +229,25 @@ Pages are saved copies, kept in three places, and each finds out about a change 
    old.
 
 If the second part ever broke, servers would still refresh within the hour.
+
+## Tests
+
+`npm run test:e2e` uses the site in Chrome with [Playwright](https://playwright.dev): the public pages,
+who can get into the admin, and every form. CI runs them on every push and pull request. When one
+fails there, its recording is attached to the run as `playwright-report`.
+
+- `e2e/sections.spec.ts` goes through every section in `src/admin/sections.ts`, so a new one is covered
+  as soon as it's described.
+- They need Chrome and a Postgres on the same machine, and **delete everything in it**. They refuse to
+  run on Neon. With Docker:
+
+    ```sh
+    docker run --rm -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:18
+    npm run test:e2e
+    ```
+
+- Stop `npm run dev` first. Next only runs one dev server per project.
+- They don't cover Google's sign-in window or the CDN, which only exist for real on the live site.
 
 ## Admin
 

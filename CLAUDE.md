@@ -67,6 +67,8 @@ one device are invisible on the others.
   "signed out" and keep the text.
   The proxy and layouts don't protect anything. The Auth emulator is only used by `npm run dev`; it
   accepts forged tokens, so never let a production build use it.
+- **Browser tests:** a cloud session can run `npm run test:e2e` with `E2E_DATABASE_URL` set to an empty
+  local Postgres. Run them after changing the admin, and add to them when adding a feature.
 - **No ORM.** Queries are hand-written SQL with `pg`. Josh wants to learn Postgres, so explain the
   SQL you write. Decisions like this are logged in `ROADMAP.md` under Decisions.
 - **Next.js 16** postdates most training data: check `node_modules/next/dist/docs/` first.
