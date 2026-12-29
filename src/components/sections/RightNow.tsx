@@ -10,18 +10,13 @@ export default async function RightNow() {
 	return (
 		<section id="now" aria-labelledby="now-heading" className="bg-surface py-12 md:py-22">
 			<Container>
-				<div className="mb-5 flex flex-col gap-1 md:mb-10 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-6 md:gap-y-3">
-					<div>
-						<Eyebrow className="mb-1.5 md:mb-2">{rightNow.label}</Eyebrow>
-						<h2
-							id="now-heading"
-							className="text-[28px] leading-[1.15] font-bold text-cream md:text-[40px]"
-						>
-							{rightNow.heading}
-						</h2>
-					</div>
-					<p className="text-[13px] text-sand md:text-sm">{rightNow.updated}</p>
-				</div>
+				<Eyebrow className="mb-1.5 md:mb-2">{rightNow.label}</Eyebrow>
+				<h2
+					id="now-heading"
+					className="mb-5 text-[28px] leading-[1.15] font-bold text-cream md:mb-10 md:text-[40px]"
+				>
+					{rightNow.heading}
+				</h2>
 
 				<ul className="grid gap-3.5 md:grid-cols-3 md:gap-6">
 					{rightNow.cards.map(card => (

@@ -38,7 +38,7 @@ export const sectionSchemas = {
 		secondaryCta: link,
 	}),
 	workStrip: z.object({ label: text, link }),
-	rightNow: z.object({ label: text, heading: text, updated: text }),
+	rightNow: z.object({ label: text, heading: text }),
 	thingsIDo: z.object({ label: text, heading: text, intro: text }),
 	offTheClock: z.object({
 		label: text,

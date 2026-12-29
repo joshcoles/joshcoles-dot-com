@@ -55,7 +55,6 @@ export const site: SiteContent = {
 	rightNow: {
 		label: 'Right now',
 		heading: "What I'm up to",
-		updated: 'Updated December 2026',
 		cards: [
 			{
 				tag: 'Looking',

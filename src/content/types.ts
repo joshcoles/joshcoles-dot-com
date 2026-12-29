@@ -96,7 +96,6 @@ export interface SiteContent {
 	rightNow: {
 		label: string;
 		heading: string;
-		updated: string;
 		cards: StatusCard[];
 	};
 	thingsIDo: {

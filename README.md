@@ -117,7 +117,7 @@ update status_cards set body = 'New text.' where tag = 'Looking';
 
 -- One-off copy is a field in that section's JSON. The new value goes inside the double quotes.
 update sections
-set content = jsonb_set(content, '{updated}', '"Updated January 2027"')
+set content = jsonb_set(content, '{heading}', '"What I''m working on"')
 where key = 'rightNow';
 ```
 
@@ -255,7 +255,7 @@ pollute the numbers. Reports are in the Firebase console (Analytics) or at
    guide in `node_modules/next/dist/docs/` and rebuild. The Cache Components settings in
    `next.config.ts` are the things most likely to change.
 3. `npm run dev` and look at the site. The "Right now" section is the part most likely to be
-   stale; update it and its "Updated" date.
+   stale.
 4. Push a branch, open a pull request, let CI pass, then merge to deploy.
 
 ## History and plans
