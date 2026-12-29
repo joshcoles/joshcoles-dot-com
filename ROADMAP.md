@@ -10,16 +10,13 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** `admin/auth` (PR open): Google sign-in and the admin shell.
-- **Last done (2026-12-29):** built Phase 3. Tested the sign-in, sign-out and rejection paths against the
-  Auth emulator, and fake cookies and cross-site requests against a production build. The Google
-  window itself hasn't been tried yet: cloud sessions can't load Google's script.
-- **Next:** try it on the PC with `npm run auth`, turn on Google sign-in in the Firebase console, merge,
-  then sign in on joshcoles.com from the PC and a phone. That's also the first use of the backend's
-  service account to create sessions. Then Phase 4, the forms, starting with "Right now".
+- **Branch:** none in progress. `main` is the only branch.
+- **Last done (2026-12-29):** Google sign-in and the admin shell are live (PR #9). Josh signed in on
+  joshcoles.com, so the backend's service account can create sessions.
+- **Next:** Phase 4, the editing forms, on a branch named `admin/right-now`. Start with "Right now",
+  the section that changes most, and settle how a save reaches every server instance (see Phase 4).
 - **Until the forms exist:** live text is edited with SQL in Neon (README, "Edit text").
-- **Waiting on Josh:** the console settings above, and "Require status checks" (`check`) in the `main`
-  branch rule.
+- **Waiting on Josh:** "Require status checks" (`check`) in the `main` branch rule.
 
 ## Stack
 
@@ -149,7 +146,7 @@ Goal: Josh can sign in to `/admin`; nobody else can.
 - [x] A `requireAdmin()` helper that every admin Server Action and page calls first.
 - [x] An admin layout: sidebar listing each section, a sign-out button, `noindex` metadata. Each
       section shows its content read-only until Phase 4.
-- [ ] Turn on Google sign-in in the Firebase console and sign in on the live site.
+- [x] Turn on Google sign-in in the Firebase console and sign in on the live site.
 
 ## Phase 4: Editing content
 
