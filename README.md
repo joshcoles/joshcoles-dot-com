@@ -2,8 +2,8 @@
 
 Josh Coles's personal site: a Next.js app on Firebase App Hosting. It has two pages (home and
 `/work`) and a custom 404. The content is in Postgres on Neon, and pages are prerendered from it.
-There's a sign-in-protected `/admin`, which shows the content and will get forms to edit it next (see
-[`ROADMAP.md`](ROADMAP.md)).
+There's a sign-in-protected `/admin` to edit it: "Right now" has a form, and the other sections get
+theirs next (see [`ROADMAP.md`](ROADMAP.md)).
 
 If you're coming back to this after a while, read [Coming back to it](#coming-back-to-it) first.
 
@@ -72,8 +72,12 @@ src/
     site.ts        starting content for a new database. The live site doesn't read it.
   auth/            sign-in, the session cookie, and who counts as an admin
   proxy.ts         sends signed-out visitors from /admin to the sign-in page
+  admin/           what each form edits, and the rules for its fields
+  instrumentation.ts  runs once when a server starts
   db/
-    queries.ts     every SQL query, turning rows into the types above
+    queries.ts     every query the public site makes, turning rows into the types above
+    rightNow.ts    reads and saves the "Right now" form
+    contentChanges.ts  notices content changed elsewhere
     pool.ts        the shared connection pool
   app/             ← routes and Next.js file conventions
     layout.tsx       fonts and page metadata
@@ -108,21 +112,22 @@ photos-raw/        original photos, full size. Git-ignored; keep your own backup
 
 ### Edit text
 
-Everything a visitor reads is in the database, including the 404 page. Until the admin panel exists,
-change it with SQL: Neon console → **SQL Editor**, with the `production` branch selected.
+Everything a visitor reads is in the database, including the 404 page. "Right now" has a form at
+`/admin`. The other sections don't yet, so change those with SQL: Neon console → **SQL Editor**, with
+the `production` branch selected.
 
 ```sql
 -- A list item is a row in its own table.
-update status_cards set body = 'New text.' where tag = 'Looking';
+update activities set body = 'New text.' where slug = 'design';
 
 -- One-off copy is a field in that section's JSON. The new value goes inside the double quotes.
 update sections
-set content = jsonb_set(content, '{heading}', '"What I''m working on"')
-where key = 'rightNow';
+set content = jsonb_set(content, '{heading}', '"Get in touch"')
+where key = 'contact';
 ```
 
-An apostrophe inside SQL text is typed twice: `'I''m'`. The site picks a change up within about an
-hour. To see it sooner, start a rollout from the Firebase console (App Hosting → `joshcoles-com`).
+An apostrophe inside SQL text is typed twice: `'I''m'`. Either way, the change shows up within a
+minute or two (see [How a change reaches visitors](#how-a-change-reaches-visitors)).
 
 ### Add or swap a photo
 
@@ -210,6 +215,19 @@ New branches delete themselves after 7 days (`neon.ts`).
 
 `npm run db:seed` loads `site.ts` into an empty database (`db:seed:production` for production). It
 stops if any table already has content, so it can't overwrite edits.
+
+### How a change reaches visitors
+
+Pages are saved copies, kept in three places, and each finds out about a change its own way:
+
+1. **The server that handled the save** clears its copy right away (`updateTag`).
+2. **Any other server** checks the `content_changes` table when it starts and every 30 seconds after.
+   Triggers update that table whenever content changes, so this covers SQL too.
+3. **App Hosting's CDN** can't be told, so it keeps a page for only a minute (`next.config.ts`). After
+   that it may hand out the old page once while it fetches the new one, but never one more than a day
+   old.
+
+If the second part ever broke, servers would still refresh within the hour.
 
 ## Admin
 

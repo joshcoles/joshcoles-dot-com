@@ -6,6 +6,9 @@ import { SESSION_COOKIE } from '@/auth/cookie';
  * convenience, not the lock: it doesn't check that the cookie is real. requireAdmin() does.
  */
 export function proxy(request: NextRequest) {
+	// Server Actions check the session themselves, and can explain what's wrong without losing a form.
+	if (request.method === 'POST') return NextResponse.next();
+
 	const isSignInPage = request.nextUrl.pathname === '/admin/sign-in';
 	if (isSignInPage || request.cookies.has(SESSION_COOKIE)) return NextResponse.next();
 

@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import { Suspense } from 'react';
-import { signOut } from '@/auth/actions';
 import { getAdmin } from '@/auth/session';
+import { GuardedLink, SignOutButton } from '@/components/admin/unsavedChanges';
 import SectionNav from './SectionNav';
 
 async function SignedInAs() {
@@ -18,27 +17,20 @@ export default function PanelLayout({ children }: LayoutProps<'/admin'>) {
 		<>
 			<header className="border-b-[1.5px] border-line bg-surface">
 				<div className="flex items-center justify-between gap-4 px-5 py-3.5 md:px-8">
-					<Link href="/admin" className="text-lg font-bold text-cream">
+					<GuardedLink href="/admin" className="text-lg font-bold text-cream">
 						Admin
-					</Link>
+					</GuardedLink>
 					<div className="flex items-center gap-4">
 						<Suspense>
 							<SignedInAs />
 						</Suspense>
-						<Link
+						<GuardedLink
 							href="/"
 							className="text-[15px] font-medium text-cream underline underline-offset-4"
 						>
 							View site
-						</Link>
-						<form action={signOut}>
-							<button
-								type="submit"
-								className="rounded-full border-[1.5px] border-cream px-4 py-2 text-sm font-bold text-cream hover:opacity-80"
-							>
-								Sign out
-							</button>
-						</form>
+						</GuardedLink>
+						<SignOutButton />
 					</div>
 				</div>
 			</header>
