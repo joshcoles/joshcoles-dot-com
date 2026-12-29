@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
 	cacheComponents: true,
 	partialPrefetching: true,
 	experimental: {
+		// Puts the styles in each page instead of a separate file. The CDN can hand out a page from
+		// before a deploy, and the stylesheet that page asks for no longer exists.
+		inlineCss: true,
 		serverActions: {
 			// Server Actions reject requests from other sites by comparing Origin with the host. These
 			// are the site's own addresses, in case App Hosting's proxy reports a different host.
