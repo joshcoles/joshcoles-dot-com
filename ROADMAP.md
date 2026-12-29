@@ -10,14 +10,12 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** `admin/text-sections` (PR open): forms for Hero, Contact, Your details, Footer, 404 page,
-  and Search and sharing.
-- **Last done (2026-12-29):** those forms, all driven by one list of fields
-  (`src/admin/textSections.ts`). "Right now" shares the same saving code (`useSectionForm`,
-  `EditorForm`, `saveForm`).
-- **Next:** merge it, then the sections with lists, on a branch named `admin/lists`: Employers, Things I
-  do, Off the clock, Work history, Navigation, and the 404 page's buttons. Move the add, delete and
-  reorder logic out of `RightNowEditor` so they can all use it.
+- **Branch:** `admin/lists` (PR open): forms for the sections with lists, which completes the text.
+- **Last done (2026-12-29):** every section's form, checks and SQL now come from one description
+  (`src/admin/sections.ts`), "Right now" included. Navigation moved in with the footer.
+- **Next:** merge it. Then Phase 5, uploads: photos and the résumé PDF. That also unlocks adding and
+  deleting "Things I do" tiles, which need a photo. The Phase 6 browser tests would be a good fit
+  before or alongside it, since the forms have only been tested with throwaway scripts.
 - **Waiting on Josh:** "Require status checks" (`check`) in the `main` branch rule.
 
 ## Stack
@@ -154,10 +152,9 @@ Goal: Josh can sign in to `/admin`; nobody else can.
 
 Goal: every piece of copy on the site can be changed from the admin.
 
-- [ ] One form per section, using Server Actions with Zod validation and field-level errors.
-    - [x] Right now, Hero, Contact, Your details, Footer, 404 page, Search and sharing
-    - [ ] Employers, Things I do, Off the clock, Work history, Navigation, the 404 page's buttons
-- [ ] Lists (roles, activities, cards, links): add, edit, delete and reorder. Done for cards.
+- [x] A form for every section, using Server Actions with Zod validation and field-level errors.
+- [x] Lists (roles, activities, cards, links): add, edit, delete and reorder. "Things I do" tiles can't be
+      added or deleted until Phase 5, because each one needs a photo.
 - [x] A save shows on the site within a minute or two, whichever server handles it.
 - [ ] Longer copy in Markdown, rendered safely on the public site.
 - [x] A "view on site" link and an unsaved-changes warning.
@@ -195,6 +192,8 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 
 Newest first. Record the reason, so later sessions don't reopen settled questions.
 
+- **2026-12-29: One description per section drives its form, checks and SQL.** Separate code for each
+  would have been about eleven copies of the same save, conflict check and list handling.
 - **2026-12-29: The site's address and Analytics ID aren't in the admin.** A typo in either would quietly
   break shared links or tracking, and neither ever needs to change.
 - **2026-12-29: Styles go in the page (`inlineCss`), not a separate file.** The CDN can serve a page from

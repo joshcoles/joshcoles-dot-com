@@ -55,8 +55,8 @@ one device are invisible on the others.
   new one. `neon checkout <branch>` rewrites `.env.local`, so check the branch the runner prints.
   Only run the `:production` commands when Josh asks for that.
 - **Content is in Postgres, not `site.ts`.** `site.ts` only seeds new databases, so editing it doesn't
-  change the live site. It's edited at `/admin`; the sections with lists (other than "Right now") are
-  SQL that Josh runs in Neon until they have a form.
+  change the live site. It's edited at `/admin`, where every form is made from `src/admin/sections.ts`.
+  Table and column names from there go straight into SQL, so never build one from user input.
 - **A new content table needs a `record_content_change` trigger** (`0003_content_changes.sql`), or other
   servers won't notice its changes. `src/db/contentChanges.ts` uses a Next internal, so check it when
   upgrading Next.

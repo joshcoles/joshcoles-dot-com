@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useRef } from 'react';
 import { SmallButton } from './fields';
-import type { SectionForm } from './useSectionForm';
+import type { SectionFormState } from './useSectionForm';
 
 /** The form around a section's fields, with the save bar that stays at the bottom of the screen. */
 export default function EditorForm<Draft>({
@@ -11,7 +11,7 @@ export default function EditorForm<Draft>({
 	hash,
 	children,
 }: {
-	form: SectionForm<Draft>;
+	form: SectionFormState<Draft>;
 	/** Where the section shows up on the site. */
 	path: string;
 	hash?: string;

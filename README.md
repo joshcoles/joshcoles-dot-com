@@ -2,8 +2,8 @@
 
 Josh Coles's personal site: a Next.js app on Firebase App Hosting. It has two pages (home and
 `/work`) and a custom 404. The content is in Postgres on Neon, and pages are prerendered from it.
-There's a sign-in-protected `/admin` to edit it. Most sections have a form, and the ones with lists get
-theirs next (see [`ROADMAP.md`](ROADMAP.md)).
+There's a sign-in-protected `/admin` to edit all of its text. Photo uploads come next (see
+[`ROADMAP.md`](ROADMAP.md)).
 
 If you're coming back to this after a while, read [Coming back to it](#coming-back-to-it) first.
 
@@ -76,8 +76,7 @@ src/
   instrumentation.ts  runs once when a server starts
   db/
     queries.ts     every query the public site makes, turning rows into the types above
-    rightNow.ts    reads and saves the "Right now" form
-    textSections.ts  reads and saves the sections that are only text
+    sections.ts    reads and saves any section for the admin
     contentChanges.ts  notices content changed elsewhere
     pool.ts        the shared connection pool
   app/             ← routes and Next.js file conventions
@@ -113,22 +112,12 @@ photos-raw/        original photos, full size. Git-ignored; keep your own backup
 
 ### Edit text
 
-Everything a visitor reads is in the database, including the 404 page. Edit it at `/admin`. Employers,
-Things I do, Off the clock, Work history and Navigation don't have a form yet, so change those with
-SQL: Neon console → **SQL Editor**, with the `production` branch selected.
+Everything a visitor reads is in the database, including the 404 page. Edit it at `/admin`. Changes
+show up within a minute or two (see
+[How a change reaches visitors](#how-a-change-reaches-visitors)).
 
-```sql
--- A list item is a row in its own table.
-update activities set body = 'New text.' where slug = 'design';
-
--- One-off copy is a field in that section's JSON. The new value goes inside the double quotes.
-update sections
-set content = jsonb_set(content, '{heading}', '"My other life"')
-where key = 'offTheClock';
-```
-
-An apostrophe inside SQL text is typed twice: `'I''m'`. Either way, the change shows up within a
-minute or two (see [How a change reaches visitors](#how-a-change-reaches-visitors)).
+SQL works too, in the Neon console's **SQL Editor** with the `production` branch selected. An
+apostrophe inside SQL text is typed twice: `'I''m'`.
 
 ### Add or swap a photo
 
@@ -164,9 +153,11 @@ Create `src/app/(site)/<name>/page.tsx` with a `metadata` export, then add the r
 
 ### Add a field to an admin form
 
-For a section that's only text, add the field to `types.ts` and `schemas.ts`, then to the section's list
-in `src/admin/textSections.ts`. The form, the checks and the saving all come from that list. If the
-site needs the field, give existing databases a value for it in a migration, and run that before
+Every form is made from the descriptions in `src/admin/sections.ts`: the inputs, the checks and the SQL
+that saves it. Add the field to `types.ts` and `queries.ts` (and `schemas.ts` if it lives in the
+section's JSON), then add one entry to the section's list of fields.
+
+If the site needs the field, add it to existing databases in a migration, and run that before
 deploying the code.
 
 ### Change the share card

@@ -5,10 +5,14 @@ import Eyebrow from '@/components/ui/Eyebrow';
 import { getSite } from '@/content/getSite';
 import { alt, contentType, size } from '@/app/opengraph-image';
 
+/** "A, B and C". */
+const companyList = new Intl.ListFormat('en-GB');
+
 export async function generateMetadata(): Promise<Metadata> {
-	const { person } = await getSite();
+	const { person, work } = await getSite();
+	const companies = [...new Set(work.roles.map(role => role.company))];
 	const title = `Work history · ${person.name}`;
-	const description = `${person.name}'s work history: frontend and full-stack roles at Maximus Canada, Sensei Labs and Widerfunnel.`;
+	const description = `${person.name}'s work history: frontend and full-stack roles at ${companyList.format(companies)}.`;
 
 	return {
 		title,

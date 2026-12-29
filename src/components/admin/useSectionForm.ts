@@ -7,7 +7,7 @@ import { useUnsavedWarning } from './unsavedChanges';
 
 type Status = { kind: 'saved'; at: number } | { kind: 'error'; message: string };
 
-export interface SectionForm<Draft> {
+export interface SectionFormState<Draft> {
 	draft: Draft;
 	/** Changes part of the draft. */
 	edit: (changes: Partial<Draft>) => void;
@@ -37,7 +37,7 @@ export function useSectionForm<Form, Draft extends object>({
 	toDraft: (form: Form) => Draft;
 	/** The parts of a draft that count as a change. */
 	contentOf: (draft: Draft) => unknown;
-}): SectionForm<Draft> {
+}): SectionFormState<Draft> {
 	const [saved, setSaved] = useState(() => toDraft(initial));
 	const [draft, setDraft] = useState(saved);
 	const [errors, setErrors] = useState<FieldErrors>({});
