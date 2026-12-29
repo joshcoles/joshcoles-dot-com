@@ -55,15 +55,16 @@ one device are invisible on the others.
   new one. `neon checkout <branch>` rewrites `.env.local`, so check the branch the runner prints.
   Only run the `:production` commands when Josh asks for that.
 - **Content is in Postgres, not `site.ts`.** `site.ts` only seeds new databases, so editing it doesn't
-  change the live site. "Right now" is edited at `/admin`; other sections are SQL that Josh runs in
-  Neon until they have a form.
+  change the live site. It's edited at `/admin`; the sections with lists (other than "Right now") are
+  SQL that Josh runs in Neon until they have a form.
 - **A new content table needs a `record_content_change` trigger** (`0003_content_changes.sql`), or other
   servers won't notice its changes. `src/db/contentChanges.ts` uses a Next internal, so check it when
   upgrading Next.
 - **`npm run dev` and `npm run build` need a database.** A cloud session can use a local Postgres: set
   `DATABASE_URL` and `DATABASE_URL_UNPOOLED` to it, then `npm run db:migrate` and `npm run db:seed`.
 - **Admin security:** every admin page calls `requireAdmin()` before anything else. A Server Action
-  that saves a form checks `getAdmin()` first instead, so it can say "signed out" and keep the text.
+  that saves a form goes through `saveForm()`, which checks `getAdmin()` first instead, so it can say
+  "signed out" and keep the text.
   The proxy and layouts don't protect anything. The Auth emulator is only used by `npm run dev`; it
   accepts forged tokens, so never let a production build use it.
 - **No ORM.** Queries are hand-written SQL with `pg`. Josh wants to learn Postgres, so explain the

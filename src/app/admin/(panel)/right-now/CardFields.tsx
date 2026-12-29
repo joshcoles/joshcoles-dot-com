@@ -1,6 +1,7 @@
 'use client';
 
-import type { CardForm, FieldErrors } from '@/admin/rightNow';
+import type { FieldErrors } from '@/admin/forms';
+import type { CardForm } from '@/admin/rightNow';
 import { SmallButton, TextField } from '@/components/admin/fields';
 import { Badge } from '@/components/ui/Pill';
 import { TONE_LABELS, TONES } from '@/content/tones';

@@ -10,12 +10,14 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** none in progress. `main` is the only branch.
-- **Last done (2026-12-29):** the "Right now" form is live, and Josh has saved a change with it. Moved
-  the styles into each page, after his phone once loaded the site without them following a deploy.
-- **Next:** forms for the other sections, on a branch named `admin/sections`, reusing
-  `src/components/admin/`. Plain-text sections first (Hero, Contact, Your details, Footer, 404 page,
-  Search and sharing), then the ones with lists.
+- **Branch:** `admin/text-sections` (PR open): forms for Hero, Contact, Your details, Footer, 404 page,
+  and Search and sharing.
+- **Last done (2026-12-29):** those forms, all driven by one list of fields
+  (`src/admin/textSections.ts`). "Right now" shares the same saving code (`useSectionForm`,
+  `EditorForm`, `saveForm`).
+- **Next:** merge it, then the sections with lists, on a branch named `admin/lists`: Employers, Things I
+  do, Off the clock, Work history, Navigation, and the 404 page's buttons. Move the add, delete and
+  reorder logic out of `RightNowEditor` so they can all use it.
 - **Waiting on Josh:** "Require status checks" (`check`) in the `main` branch rule.
 
 ## Stack
@@ -153,9 +155,8 @@ Goal: Josh can sign in to `/admin`; nobody else can.
 Goal: every piece of copy on the site can be changed from the admin.
 
 - [ ] One form per section, using Server Actions with Zod validation and field-level errors.
-    - [x] Right now
-    - [ ] Hero, Employers, Things I do, Off the clock, Contact, Work history, Your details,
-          Navigation, Footer, 404 page, Search and sharing
+    - [x] Right now, Hero, Contact, Your details, Footer, 404 page, Search and sharing
+    - [ ] Employers, Things I do, Off the clock, Work history, Navigation, the 404 page's buttons
 - [ ] Lists (roles, activities, cards, links): add, edit, delete and reorder. Done for cards.
 - [x] A save shows on the site within a minute or two, whichever server handles it.
 - [ ] Longer copy in Markdown, rendered safely on the public site.
@@ -194,6 +195,8 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 
 Newest first. Record the reason, so later sessions don't reopen settled questions.
 
+- **2026-12-29: The site's address and Analytics ID aren't in the admin.** A typo in either would quietly
+  break shared links or tracking, and neither ever needs to change.
 - **2026-12-29: Styles go in the page (`inlineCss`), not a separate file.** The CDN can serve a page from
   before a deploy, and that page's stylesheet is gone. It adds about 12 KB to a page and saves a
   request. Scripts can still go missing that way, but the public pages only need them for the phone
