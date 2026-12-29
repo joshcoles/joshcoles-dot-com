@@ -44,6 +44,11 @@ export const optionalLinkAddress = z
 		'Start with /, https:// or mailto:, with no spaces.',
 	);
 
+/** Links to other sites open in a new tab. The site's own address counts as this site. */
+export function isExternal(address: string): boolean {
+	return /^https?:\/\/(?!(www\.)?joshcoles\.com(\/|$|\?|#))/i.test(address);
+}
+
 /** The first message for each field that failed. */
 export function toFieldErrors(error: z.ZodError): FieldErrors {
 	const errors: FieldErrors = {};
