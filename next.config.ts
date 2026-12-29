@@ -32,6 +32,18 @@ const nextConfig: NextConfig = {
 	},
 	async headers() {
 		return [
+			// How long App Hosting's CDN keeps a page. It can't be told that content changed, so this
+			// is short: a save shows up within a minute. After that it may hand out the old page once
+			// while it fetches the new one, but never one more than a day old.
+			...['/', '/work'].map(source => ({
+				source,
+				headers: [
+					{
+						key: 'Cache-Control',
+						value: 'public, s-maxage=60, stale-while-revalidate=86400',
+					},
+				],
+			})),
 			{
 				// Keep the admin out of search results, and stop other sites from framing it to trick
 				// a signed-in admin into clicking something.

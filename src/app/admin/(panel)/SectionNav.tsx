@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { GuardedLink } from '@/components/admin/unsavedChanges';
 import { adminSections } from '../sections';
 
 /** A sidebar on wide screens, and a row that scrolls sideways on a phone. */
@@ -19,7 +19,7 @@ export default function SectionNav() {
 					const current = pathname === href;
 					return (
 						<li key={slug}>
-							<Link
+							<GuardedLink
 								href={href}
 								aria-current={current ? 'page' : undefined}
 								className={`block rounded-xl px-3.5 py-2.5 text-[15px] font-medium whitespace-nowrap ${
@@ -29,7 +29,7 @@ export default function SectionNav() {
 								}`}
 							>
 								{title}
-							</Link>
+							</GuardedLink>
 						</li>
 					);
 				})}

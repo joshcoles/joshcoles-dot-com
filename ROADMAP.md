@@ -10,13 +10,16 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** none in progress. `main` is the only branch.
-- **Last done (2026-12-29):** Google sign-in and the admin shell are live (PR #9). Josh signed in on
-  joshcoles.com, so the backend's service account can create sessions.
-- **Next:** Phase 4, the editing forms, on a branch named `admin/right-now`. Start with "Right now",
-  the section that changes most, and settle how a save reaches every server instance (see Phase 4).
-- **Until the forms exist:** live text is edited with SQL in Neon (README, "Edit text").
-- **Waiting on Josh:** "Require status checks" (`check`) in the `main` branch rule.
+- **Branch:** `admin/right-now` (PR open), on top of `content/remove-updated-line` (PR #10).
+- **Last done (2026-12-29):** Google sign-in works on the live site. Built the first editing form, "Right
+  now", and made saves reach every server and get past the CDN (README, "How a change reaches
+  visitors").
+- **Next:** merge #10, then the form's PR. Once it's deployed, from the PC on `main` with
+  `neon checkout production`: `npm run db:status`, then `npm run db:migrate:production` (0002 and 0003).
+  Then try the form live, from a phone too. After that, forms for the other sections, reusing
+  `src/components/admin/`.
+- **Waiting on Josh:** the migration above, and "Require status checks" (`check`) in the `main` branch
+  rule.
 
 ## Stack
 
@@ -153,14 +156,13 @@ Goal: Josh can sign in to `/admin`; nobody else can.
 Goal: every piece of copy on the site can be changed from the admin.
 
 - [ ] One form per section, using Server Actions with Zod validation and field-level errors.
-- [ ] Lists (roles, activities, cards, links): add, edit, delete and drag to reorder.
-- [ ] Saving calls `updateTag('site')`, so the public page updates immediately. That only clears the
-      cache of the server instance handling the save. Another instance, or a new one after scaling to
-      zero, starts from the copy made at build time and catches up in the background, so a visitor
-      could briefly see old text. Decide how to handle it: a shared cache handler, or starting a
-      rollout after a save.
+    - [x] Right now
+    - [ ] Hero, Employers, Things I do, Off the clock, Contact, Work history, Your details,
+          Navigation, Footer, 404 page, Search and sharing
+- [ ] Lists (roles, activities, cards, links): add, edit, delete and reorder. Done for cards.
+- [x] A save shows on the site within a minute or two, whichever server handles it.
 - [ ] Longer copy in Markdown, rendered safely on the public site.
-- [ ] A "view on site" link and an unsaved-changes warning.
+- [x] A "view on site" link and an unsaved-changes warning.
 - [ ] Nice to have: draft and publish states, so changes can be reviewed before going live.
 
 ## Phase 5: Uploads
@@ -195,6 +197,15 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 
 Newest first. Record the reason, so later sessions don't reopen settled questions.
 
+- **2026-12-29: The CDN keeps pages for a minute, then a day of "serve old while refreshing".** App
+  Hosting has no way to clear its CDN. A shorter day would mean more visitors waiting for a sleeping
+  server to start; a longer one, more chance of old text.
+- **2026-12-29: A table records content changes, rather than a rollout after every save.** A rollout
+  takes minutes and rebuilds everything to change one line.
+- **2026-12-29: Saving fails if the section changed since the form was opened.** Otherwise an old tab
+  on the PC could silently undo an edit made on the phone.
+- **2026-12-29: Buttons to reorder, not dragging.** They work with a thumb, a keyboard and a screen
+  reader, and need no library.
 - **2026-12-29: The admin allowlist is in code, not an `ADMIN_EMAILS` variable.** Changing either needs
   a deploy, the address is already public on the site, and code can't be missing at runtime.
 - **2026-12-29: `npm run dev` always signs in against the Auth emulator.** Creating real sessions
