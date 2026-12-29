@@ -10,16 +10,13 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** `admin/right-now` (PR open), on top of `content/remove-updated-line` (PR #10).
-- **Last done (2026-12-29):** Google sign-in works on the live site. Built the first editing form, "Right
-  now", and made saves reach every server and get past the CDN (README, "How a change reaches
-  visitors").
-- **Next:** merge #10, then the form's PR. Once it's deployed, from the PC on `main` with
-  `neon checkout production`: `npm run db:status`, then `npm run db:migrate:production` (0002 and 0003).
-  Then try the form live, from a phone too. After that, forms for the other sections, reusing
-  `src/components/admin/`.
-- **Waiting on Josh:** the migration above, and "Require status checks" (`check`) in the `main` branch
-  rule.
+- **Branch:** none in progress. `main` is the only branch.
+- **Last done (2026-12-29):** the "Right now" form is live, and Josh has saved a change with it. Moved
+  the styles into each page, after his phone once loaded the site without them following a deploy.
+- **Next:** forms for the other sections, on a branch named `admin/sections`, reusing
+  `src/components/admin/`. Plain-text sections first (Hero, Contact, Your details, Footer, 404 page,
+  Search and sharing), then the ones with lists.
+- **Waiting on Josh:** "Require status checks" (`check`) in the `main` branch rule.
 
 ## Stack
 
@@ -197,6 +194,10 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 
 Newest first. Record the reason, so later sessions don't reopen settled questions.
 
+- **2026-12-29: Styles go in the page (`inlineCss`), not a separate file.** The CDN can serve a page from
+  before a deploy, and that page's stylesheet is gone. It adds about 12 KB to a page and saves a
+  request. Scripts can still go missing that way, but the public pages only need them for the phone
+  menu and analytics.
 - **2026-12-29: The CDN keeps pages for a minute, then a day of "serve old while refreshing".** App
   Hosting has no way to clear its CDN. A shorter day would mean more visitors waiting for a sleeping
   server to start; a longer one, more chance of old text.
