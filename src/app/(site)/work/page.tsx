@@ -3,7 +3,7 @@ import Button from '@/components/ui/Button';
 import Container from '@/components/ui/Container';
 import Eyebrow from '@/components/ui/Eyebrow';
 import { getSite } from '@/content/getSite';
-import { alt, contentType, size } from '../opengraph-image';
+import { alt, contentType, size } from '@/app/opengraph-image';
 
 export async function generateMetadata(): Promise<Metadata> {
 	const { person } = await getSite();

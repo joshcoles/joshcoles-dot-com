@@ -2,7 +2,8 @@
 
 Josh Coles's personal site: a Next.js app on Firebase App Hosting. It has two pages (home and
 `/work`) and a custom 404. The content is in Postgres on Neon, and pages are prerendered from it.
-An admin panel to edit it comes next (see [`ROADMAP.md`](ROADMAP.md)).
+There's a sign-in-protected `/admin`, which shows the content and will get forms to edit it next (see
+[`ROADMAP.md`](ROADMAP.md)).
 
 If you're coming back to this after a while, read [Coming back to it](#coming-back-to-it) first.
 
@@ -31,6 +32,7 @@ npm start            # serves it at http://localhost:3000, as App Hosting would
 | Script                 | What it does                                                             |
 | ---------------------- | ------------------------------------------------------------------------ |
 | `npm run dev`          | Dev server with hot reload.                                              |
+| `npm run auth`         | Runs a local stand-in for Google sign-in (see [Admin](#admin)).          |
 | `npm run build`        | Production build. Its route table shows which pages are prerendered (○). |
 | `npm start`            | Serves the last build.                                                   |
 | `npm run lint`         | ESLint.                                                                  |
@@ -68,13 +70,17 @@ src/
     types.ts       ← the shape of the content
     schemas.ts     checks the JSON in the `sections` table
     site.ts        starting content for a new database. The live site doesn't read it.
+  auth/            sign-in, the session cookie, and who counts as an admin
+  proxy.ts         sends signed-out visitors from /admin to the sign-in page
   db/
     queries.ts     every SQL query, turning rows into the types above
     pool.ts        the shared connection pool
   app/             ← routes and Next.js file conventions
-    layout.tsx       header, footer, fonts, page metadata, analytics
-    page.tsx         home page: stacks the sections below
-    work/page.tsx    /work
+    layout.tsx       fonts and page metadata
+    (site)/          the public pages, inside the header and footer
+      page.tsx         home page: stacks the sections below
+      work/page.tsx    /work
+    admin/           /admin and /admin/sign-in, with their own layout
     not-found.tsx    404 page
     sitemap.ts       /sitemap.xml (list of routes is in here)
     robots.ts        /robots.txt
@@ -147,7 +153,7 @@ matters.
 
 ### Add a page
 
-Create `src/app/<name>/page.tsx` with a `metadata` export, then add the route to the list in
+Create `src/app/(site)/<name>/page.tsx` with a `metadata` export, then add the route to the list in
 `src/app/sitemap.ts`, and add a row to the `links` table if it needs a nav link.
 
 ### Change the share card
@@ -204,6 +210,25 @@ New branches delete themselves after 7 days (`neon.ts`).
 
 `npm run db:seed` loads `site.ts` into an empty database (`db:seed:production` for production). It
 stops if any table already has content, so it can't overwrite edits.
+
+## Admin
+
+`/admin` is for the Google accounts listed in `src/auth/admins.ts`. Firebase Auth handles the Google
+sign-in, then the server swaps it for a five-day session cookie. Every admin page and Server Action
+starts with `requireAdmin()`, which checks the session again: that's the lock. `proxy.ts` and the
+layouts only make things tidy.
+
+Locally, sign-in uses Firebase's emulator, so there are no keys to set up. In a second terminal:
+
+```sh
+npm run auth         # needs the Firebase CLI
+```
+
+Then open http://localhost:3000/admin, choose **Add new account**, and use an address from
+`admins.ts`. It's a made-up account that only exists in the emulator.
+
+In production, Google must be on in the Firebase console (Authentication → Sign-in method), and
+the site's domain listed under Authentication → Settings → Authorized domains.
 
 ## Analytics
 

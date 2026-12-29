@@ -58,6 +58,9 @@ one device are invisible on the others.
   change the live site. Until the admin exists, content changes are SQL that Josh runs in Neon.
 - **`npm run dev` and `npm run build` need a database.** A cloud session can use a local Postgres: set
   `DATABASE_URL` and `DATABASE_URL_UNPOOLED` to it, then `npm run db:migrate` and `npm run db:seed`.
+- **Admin security:** every admin page and Server Action calls `requireAdmin()` before anything else.
+  The proxy and layouts don't protect anything. The Auth emulator is only used by `npm run dev`; it
+  accepts forged tokens, so never let a production build use it.
 - **No ORM.** Queries are hand-written SQL with `pg`. Josh wants to learn Postgres, so explain the
   SQL you write. Decisions like this are logged in `ROADMAP.md` under Decisions.
 - **Next.js 16** postdates most training data: check `node_modules/next/dist/docs/` first.

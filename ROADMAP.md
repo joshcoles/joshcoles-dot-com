@@ -10,14 +10,16 @@ look well built to someone reading the code.
 _The handoff between sessions and devices. The `handoff` skill rewrites it at the end of each
 session._
 
-- **Branch:** none in progress. `main` is the only branch.
-- **Last done (2026-12-28):** the live site reads all its content from Postgres (PR #8). The rollout
-  built with the `database-url` secret, and every page was checked live.
-- **Next:** Phase 3, sign-in and the admin shell, on a branch named `admin/auth`. Start with Google
-  sign-in and the session cookie, then `requireAdmin()`.
-- **Until the admin exists:** live text is edited with SQL in Neon (README, "Edit text"). `site.ts` only
-  seeds new databases.
-- **Waiting on Josh:** "Require status checks" (`check`) in the `main` branch rule.
+- **Branch:** `admin/auth` (PR open): Google sign-in and the admin shell.
+- **Last done (2026-12-29):** built Phase 3. Tested the sign-in, sign-out and rejection paths against the
+  Auth emulator, and fake cookies and cross-site requests against a production build. The Google
+  window itself hasn't been tried yet: cloud sessions can't load Google's script.
+- **Next:** try it on the PC with `npm run auth`, turn on Google sign-in in the Firebase console, merge,
+  then sign in on joshcoles.com from the PC and a phone. That's also the first use of the backend's
+  service account to create sessions. Then Phase 4, the forms, starting with "Right now".
+- **Until the forms exist:** live text is edited with SQL in Neon (README, "Edit text").
+- **Waiting on Josh:** the console settings above, and "Require status checks" (`check`) in the `main`
+  branch rule.
 
 ## Stack
 
@@ -139,12 +141,15 @@ Goal: every page reads its content from Postgres instead of `site.ts`.
 
 Goal: Josh can sign in to `/admin`; nobody else can.
 
-- [ ] Firebase Auth with Google sign-in on the client. After sign-in, the server exchanges the
+- [x] Firebase Auth with Google sign-in on the client. After sign-in, the server exchanges the
       ID token for a Firebase session cookie (`firebase-admin`).
-- [ ] `ADMIN_EMAILS` allowlist checked on the server. Anyone else is signed out.
-- [ ] `proxy.ts` redirects signed-out visitors from `/admin/*` to `/admin/sign-in`.
-- [ ] A `requireAdmin()` helper that every admin Server Action and page calls first.
-- [ ] An admin layout: sidebar listing each section, a sign-out button, `noindex` metadata.
+- [x] An allowlist of admin emails (`src/auth/admins.ts`), checked on the server. Nobody else gets a
+      session.
+- [x] `proxy.ts` redirects signed-out visitors from `/admin/*` to `/admin/sign-in`.
+- [x] A `requireAdmin()` helper that every admin Server Action and page calls first.
+- [x] An admin layout: sidebar listing each section, a sign-out button, `noindex` metadata. Each
+      section shows its content read-only until Phase 4.
+- [ ] Turn on Google sign-in in the Firebase console and sign in on the live site.
 
 ## Phase 4: Editing content
 
@@ -193,6 +198,10 @@ Goal: images and PDFs can be added and swapped without touching the repo.
 
 Newest first. Record the reason, so later sessions don't reopen settled questions.
 
+- **2026-12-29: The admin allowlist is in code, not an `ADMIN_EMAILS` variable.** Changing either needs
+  a deploy, the address is already public on the site, and code can't be missing at runtime.
+- **2026-12-29: `npm run dev` always signs in against the Auth emulator.** Creating real sessions
+  locally would need a service account key on the PC.
 - **2026-12-28: One cached read for all content, with one tag (`site`).** The first plan was a tag per
   section, but the whole site is about 50 rows and one person edits it.
 - **2026-12-28: Cached content refreshes hourly and lasts a year.** The refresh happens in the

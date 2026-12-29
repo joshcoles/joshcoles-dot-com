@@ -5,6 +5,17 @@ const nextConfig: NextConfig = {
 	// time wherever possible; Cache Components decides what can be.
 	cacheComponents: true,
 	partialPrefetching: true,
+	experimental: {
+		serverActions: {
+			// Server Actions reject requests from other sites by comparing Origin with the host. These
+			// are the site's own addresses, in case App Hosting's proxy reports a different host.
+			allowedOrigins: [
+				'joshcoles.com',
+				'www.joshcoles.com',
+				'joshcoles-com--portfolio-site-5672a.us-east4.hosted.app',
+			],
+		},
+	},
 	images: {
 		// Photos are resized and converted to WebP by hand before they go in public/images, so
 		// there's nothing for the image optimizer to do yet. Revisit with the upload pipeline
@@ -21,6 +32,15 @@ const nextConfig: NextConfig = {
 	},
 	async headers() {
 		return [
+			{
+				// Keep the admin out of search results, and stop other sites from framing it to trick
+				// a signed-in admin into clicking something.
+				source: '/admin/:path*',
+				headers: [
+					{ key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+					{ key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+				],
+			},
 			{
 				// Photos keep their file names across deploys, so cache for a week rather than
 				// forever. Next sets a year-long cache on /_next/static/ by itself.
