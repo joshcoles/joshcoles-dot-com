@@ -47,3 +47,35 @@ jobs:
             - run: npm run db:seed
             - run: npm run db:check
             - run: npm run build
+
+    # Uses the site in Chrome, with a database and a sign-in emulator of its own.
+    browser:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        services:
+            postgres:
+                image: postgres:18
+                env:
+                    POSTGRES_PASSWORD: postgres
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd pg_isready --health-interval 5s --health-timeout 5s
+                    --health-retries 10
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-node@v5
+              with:
+                  node-version-file: package.json
+                  cache: npm
+            - run: npm ci
+            - run: npm run test:e2e
+            # Screenshots and a recording of each step, to see what went wrong.
+            - uses: actions/upload-artifact@v4
+              if: failure()
+              with:
+                  name: playwright-report
+                  path: |
+                      playwright-report
+                      test-results
+                  retention-days: 7
